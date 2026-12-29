@@ -10,6 +10,8 @@ ly_add_target(
         PUBLIC
             AZ::AzCore
             AZ::AzFramework
+            Gem::LyShine.Clients
+            Gem::VirtualGamepad.Clients
 )
 
 ly_add_target(

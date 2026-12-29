@@ -6,10 +6,27 @@
   "origin": "LocutorCM",
   "type": "Code",
   "summary": "First-person player input and weapon-state foundation for BC Frontline.",
-  "canonical_tags": ["Gem", "Gameplay", "FPS"],
-  "user_tags": ["BCFrontline", "Android", "Input", "FPS"],
-  "platforms": ["Android", "Linux", "Mac", "Windows"],
-  "dependencies": [],
+  "canonical_tags": [
+    "Gem",
+    "Gameplay",
+    "FPS"
+  ],
+  "user_tags": [
+    "BCFrontline",
+    "Android",
+    "Input",
+    "FPS"
+  ],
+  "platforms": [
+    "Android",
+    "Linux",
+    "Mac",
+    "Windows"
+  ],
+  "dependencies": [
+    "LyShine",
+    "VirtualGamepad"
+  ],
   "compatible_engines": [],
   "engine_api_dependencies": []
 }

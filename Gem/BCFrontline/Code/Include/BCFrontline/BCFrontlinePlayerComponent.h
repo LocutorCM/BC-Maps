@@ -43,6 +43,7 @@ namespace BCFrontline
         float m_pitch = 0.0f;
 
         AZ::Vector2 m_touchMove = AZ::Vector2::CreateZero();
+        AZ::Vector2 m_virtualMove = AZ::Vector2::CreateZero();
         AZ::Vector2 m_lookDelta = AZ::Vector2::CreateZero();
         AZ::Vector2 m_moveTouchStart = AZ::Vector2::CreateZero();
         AZ::Vector2 m_lookTouchLast = AZ::Vector2::CreateZero();
@@ -68,5 +69,6 @@ namespace BCFrontline
         AZ::u32 m_weaponIndex = 0;
         float m_fireCooldown = 0.0f;
         float m_reloadTimer = 0.0f;
+        AZ::EntityId m_hudCanvas;
     };
 }

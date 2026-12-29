@@ -9,6 +9,8 @@
 #include <AzCore/Math/Transform.h>
 #include <AzCore/Serialization/SerializeContext.h>
 #include <AzCore/Debug/Trace.h>
+#include <LyShine/Bus/UiCanvasManagerBus.h>
+#include <LyShine/Bus/UiCanvasBus.h>
 
 #include <AzFramework/Input/Devices/Keyboard/InputDeviceKeyboard.h>
 #include <AzFramework/Input/Devices/Mouse/InputDeviceMouse.h>
@@ -67,6 +69,11 @@ namespace BCFrontline
     {
         AzFramework::InputChannelEventListener::Disconnect();
         AZ::TickBus::Handler::BusDisconnect();
+        if (m_hudCanvas.IsValid())
+        {
+            UiCanvasManagerBus::Broadcast(&UiCanvasManagerInterface::UnloadCanvas, m_hudCanvas);
+            m_hudCanvas.SetInvalid();
+        }
     }
 
     void BCFrontlinePlayerComponent::UpdateKeyboardMovement()
@@ -153,7 +160,7 @@ namespace BCFrontline
         m_pitch = AZStd::clamp(m_pitch - m_lookDelta.GetY() * m_lookSensitivity, -PitchLimit, PitchLimit);
         m_lookDelta = AZ::Vector2::CreateZero();
 
-        AZ::Vector2 movement = m_touchMove;
+        AZ::Vector2 movement = m_touchMove + m_virtualMove;
         movement.SetX(movement.GetX() + (m_keyRight ? 1.0f : 0.0f) - (m_keyLeft ? 1.0f : 0.0f));
         movement.SetY(movement.GetY() + (m_keyForward ? 1.0f : 0.0f) - (m_keyBack ? 1.0f : 0.0f));
         if (movement.GetLength() > 1.0f)
@@ -186,6 +193,28 @@ namespace BCFrontline
         const bool began = channel.GetState() == InputChannel::State::Began;
         const bool ended = channel.GetState() == InputChannel::State::Ended;
         const float value = channel.GetValue();
+
+        // The O3DE VirtualGamepad canvas publishes named axes from its two thumbsticks.
+        if (id == InputChannelId("virtual_gamepad_thumbstick_l_x"))
+        {
+            m_virtualMove.SetX(value);
+            return false;
+        }
+        if (id == InputChannelId("virtual_gamepad_thumbstick_l_y"))
+        {
+            m_virtualMove.SetY(value);
+            return false;
+        }
+        if (id == InputChannelId("virtual_gamepad_thumbstick_r_x"))
+        {
+            m_lookDelta.SetX(m_lookDelta.GetX() + value * 0.025f);
+            return false;
+        }
+        if (id == InputChannelId("virtual_gamepad_thumbstick_r_y"))
+        {
+            m_lookDelta.SetY(m_lookDelta.GetY() + value * 0.025f);
+            return false;
+        }
 
         if (id == InputDeviceKeyboard::Key::AlphanumericW) m_keyForward = !ended;
         else if (id == InputDeviceKeyboard::Key::AlphanumericS) m_keyBack = !ended;
