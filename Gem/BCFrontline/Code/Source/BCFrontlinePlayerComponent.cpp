@@ -126,6 +126,42 @@ namespace BCFrontline
         m_fireCooldown = m_weaponIndex == 0 ? RifleShotInterval : PistolShotInterval;
         AZ_Printf("BCFrontline", "Weapon %u fired. Magazine: %u / %u.\n",
             m_weaponIndex + 1, m_ammo, m_magazineCapacity);
+        
+        // Hitscan query against the active O3DE physics scene.
+        AZ::Transform playerTransform = AZ::Transform::Identity();
+        AZ::TransformBus::EventResult(
+            playerTransform, GetEntityId(), &AZ::TransformBus::Events::GetWorldTM);
+
+        AzPhysics::RayCastRequest request;
+        request.m_start = playerTransform.GetTranslation() + AZ::Vector3(0.0f, 0.0f, 1.55f);
+        request.m_direction = playerTransform.GetBasisY().GetNormalized();
+        request.m_distance = 150.0f;
+        request.m_filterCallback = [playerId = GetEntityId()](
+            const AzPhysics::SimulatedBody* body, [[maybe_unused]] const Physics::Shape* shape)
+        {
+            return body && body->GetEntityId() != playerId
+                ? AzPhysics::SceneQuery::QueryHitType::Block
+                : AzPhysics::SceneQuery::QueryHitType::None;
+        };
+
+        if (auto* sceneInterface = AZ::Interface<AzPhysics::SceneInterface>::Get())
+        {
+            const AzPhysics::SceneHandle sceneHandle =
+                sceneInterface->GetSceneHandle(AzPhysics::DefaultPhysicsSceneName);
+            if (sceneHandle != AzPhysics::InvalidSceneHandle)
+            {
+                const AzPhysics::SceneQueryHits hits = sceneInterface->QueryScene(sceneHandle, &request);
+                if (hits && !hits.m_hits.empty())
+                {
+                    const auto& hit = hits.m_hits.front();
+                    DamageRequestBus::Event(
+                        hit.m_entityId, &DamageRequests::ApplyDamage,
+                        m_weaponIndex == 0 ? 25.0f : 40.0f, hit.m_position);
+                    AZ_Printf("BCFrontline", "Hitscan impact on entity %s.\\n",
+                        hit.m_entityId.ToString().c_str());
+                }
+            }
+        }
     }
 
     void BCFrontlinePlayerComponent::OnTick(float deltaTime, AZ::ScriptTimePoint)
