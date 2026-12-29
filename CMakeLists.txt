@@ -23,6 +23,6 @@ if(NOT PROJECT_NAME)
 
     include(${engine_finder_cmake_path} OPTIONAL)
     find_package(o3de REQUIRED)
-    project(${Name} LANGUAGES C CXX VERSION 0.1.0)
+    project(BCFrontline LANGUAGES C CXX VERSION 0.1.0)
     o3de_initialize()
 endif()
