@@ -1,0 +1,15 @@
+{
+  "gem_name": "BCFrontline",
+  "version": "0.1.0",
+  "display_name": "BC Frontline Gameplay",
+  "license": "Proprietary",
+  "origin": "LocutorCM",
+  "type": "Code",
+  "summary": "First-person player input and weapon-state foundation for BC Frontline.",
+  "canonical_tags": ["Gem", "Gameplay", "FPS"],
+  "user_tags": ["BCFrontline", "Android", "Input", "FPS"],
+  "platforms": ["Android", "Linux", "Mac", "Windows"],
+  "dependencies": [],
+  "compatible_engines": [],
+  "engine_api_dependencies": []
+}

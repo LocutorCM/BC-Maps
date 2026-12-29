@@ -6,8 +6,16 @@
   "license": "Proprietary",
   "display_name": "BC Frontline",
   "summary": "Realistic first-person military campaign set in a coastal urban environment.",
-  "canonical_tags": ["Project", "Game"],
-  "user_tags": ["FPS", "Military", "Android", "SinglePlayer"],
+  "canonical_tags": [
+    "Project",
+    "Game"
+  ],
+  "user_tags": [
+    "FPS",
+    "Military",
+    "Android",
+    "SinglePlayer"
+  ],
   "icon_path": "preview.png",
   "engine": "o3de",
   "gem_names": [
@@ -17,6 +25,7 @@
     "PhysX5",
     "StartingPointInput",
     "PrimitiveAssets",
-    "WhiteBox"
+    "WhiteBox",
+    "BCFrontline"
   ]
 }

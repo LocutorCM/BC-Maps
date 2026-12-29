@@ -1,0 +1,259 @@
+/*
+ * BC Frontline first-person movement and weapon input prototype.
+ * Copyright (c) 2026 LocutorCM. All rights reserved.
+ */
+#include <BCFrontline/BCFrontlinePlayerComponent.h>
+
+#include <AzCore/Component/TransformBus.h>
+#include <AzCore/Math/Quaternion.h>
+#include <AzCore/Math/Transform.h>
+#include <AzCore/Serialization/SerializeContext.h>
+#include <AzCore/Debug/Trace.h>
+
+#include <AzFramework/Input/Devices/Keyboard/InputDeviceKeyboard.h>
+#include <AzFramework/Input/Devices/Mouse/InputDeviceMouse.h>
+#include <AzFramework/Input/Devices/Touch/InputDeviceTouch.h>
+
+#include <algorithm>
+
+namespace BCFrontline
+{
+    namespace
+    {
+        constexpr float TouchDeadZone = 0.035f;
+        constexpr float PitchLimit = 1.48f;
+        constexpr float RifleShotInterval = 0.105f;
+        constexpr float PistolShotInterval = 0.22f;
+        constexpr float ReloadDuration = 1.45f;
+    }
+
+    void BCFrontlinePlayerComponent::Reflect(AZ::ReflectContext* context)
+    {
+        if (auto* serialize = azrtti_cast<AZ::SerializeContext*>(context))
+        {
+            serialize->Class<BCFrontlinePlayerComponent, AZ::Component>()
+                ->Version(1)
+                ->Field("Move speed", &BCFrontlinePlayerComponent::m_moveSpeed)
+                ->Field("Sprint multiplier", &BCFrontlinePlayerComponent::m_sprintMultiplier)
+                ->Field("Look sensitivity", &BCFrontlinePlayerComponent::m_lookSensitivity);
+        }
+    }
+
+    void BCFrontlinePlayerComponent::GetProvidedServices(AZ::ComponentDescriptor::DependencyArrayType& provided)
+    {
+        provided.push_back(AZ_CRC_CE("BCFrontlinePlayerInputService"));
+    }
+
+    void BCFrontlinePlayerComponent::GetRequiredServices(AZ::ComponentDescriptor::DependencyArrayType& required)
+    {
+        required.push_back(AZ_CRC_CE("TransformService"));
+    }
+
+    void BCFrontlinePlayerComponent::Activate()
+    {
+        m_yaw = 0.0f;
+        m_pitch = 0.0f;
+        m_touchMove = AZ::Vector2::CreateZero();
+        m_lookDelta = AZ::Vector2::CreateZero();
+        m_moveTouchId = AzFramework::InputChannelId("BCFrontline_InvalidTouch");
+        m_lookTouchId = AzFramework::InputChannelId("BCFrontline_InvalidTouch");
+
+        AZ::TickBus::Handler::BusConnect();
+        AzFramework::InputChannelEventListener::Connect();
+        AZ_Printf("BCFrontline", "FPS player input component active. WASD / mouse or two-thumb touch enabled.\n");
+    }
+
+    void BCFrontlinePlayerComponent::Deactivate()
+    {
+        AzFramework::InputChannelEventListener::Disconnect();
+        AZ::TickBus::Handler::BusDisconnect();
+    }
+
+    void BCFrontlinePlayerComponent::UpdateKeyboardMovement()
+    {
+        // Keyboard movement is combined with the left virtual touch stick in OnTick.
+    }
+
+    void BCFrontlinePlayerComponent::BeginReload()
+    {
+        if (m_reloadTimer <= 0.0f && m_ammo < m_magazineCapacity && m_reserveAmmo > 0)
+        {
+            m_reloadTimer = ReloadDuration;
+            m_fireHeld = false;
+            AZ_Printf("BCFrontline", "Reload started.\n");
+        }
+    }
+
+    void BCFrontlinePlayerComponent::FireWeapon()
+    {
+        if (m_reloadTimer > 0.0f || m_fireCooldown > 0.0f)
+        {
+            return;
+        }
+
+        if (m_ammo == 0)
+        {
+            BeginReload();
+            return;
+        }
+
+        --m_ammo;
+        m_fireCooldown = m_weaponIndex == 0 ? RifleShotInterval : PistolShotInterval;
+        AZ_Printf("BCFrontline", "Weapon %u fired. Magazine: %u / %u.\n",
+            m_weaponIndex + 1, m_ammo, m_magazineCapacity);
+    }
+
+    void BCFrontlinePlayerComponent::OnTick(float deltaTime, AZ::ScriptTimePoint)
+    {
+        if (deltaTime <= 0.0f)
+        {
+            return;
+        }
+
+        m_fireCooldown = AZStd::max(0.0f, m_fireCooldown - deltaTime);
+
+        if (m_reloadRequested)
+        {
+            BeginReload();
+            m_reloadRequested = false;
+        }
+
+        if (m_reloadTimer > 0.0f)
+        {
+            m_reloadTimer = AZStd::max(0.0f, m_reloadTimer - deltaTime);
+            if (m_reloadTimer == 0.0f)
+            {
+                const AZ::u32 needed = m_magazineCapacity - m_ammo;
+                const AZ::u32 loaded = AZStd::min(needed, m_reserveAmmo);
+                m_ammo += loaded;
+                m_reserveAmmo -= loaded;
+                AZ_Printf("BCFrontline", "Reload complete. Magazine: %u / %u. Reserve: %u.\n",
+                    m_ammo, m_magazineCapacity, m_reserveAmmo);
+            }
+        }
+        else if (m_fireHeld)
+        {
+            FireWeapon();
+        }
+
+        if (m_switchRequested)
+        {
+            m_weaponIndex = (m_weaponIndex + 1) % 2;
+            m_magazineCapacity = m_weaponIndex == 0 ? 30 : 12;
+            m_ammo = m_magazineCapacity;
+            m_reserveAmmo = m_weaponIndex == 0 ? 120 : 48;
+            m_reloadTimer = 0.0f;
+            m_switchRequested = false;
+            AZ_Printf("BCFrontline", "Switched to %s.\n", m_weaponIndex == 0 ? "rifle" : "sidearm");
+        }
+
+        // Look input is accumulated by the input listener. Yaw rotates around Z;
+        // pitch is applied to the player camera transform in this first prototype.
+        m_yaw -= m_lookDelta.GetX() * m_lookSensitivity;
+        m_pitch = AZStd::clamp(m_pitch - m_lookDelta.GetY() * m_lookSensitivity, -PitchLimit, PitchLimit);
+        m_lookDelta = AZ::Vector2::CreateZero();
+
+        AZ::Vector2 movement = m_touchMove;
+        movement.SetX(movement.GetX() + (m_keyRight ? 1.0f : 0.0f) - (m_keyLeft ? 1.0f : 0.0f));
+        movement.SetY(movement.GetY() + (m_keyForward ? 1.0f : 0.0f) - (m_keyBack ? 1.0f : 0.0f));
+        if (movement.GetLength() > 1.0f)
+        {
+            movement.Normalize();
+        }
+
+        AZ::Transform world = AZ::Transform::Identity();
+        AZ::TransformBus::EventResult(world, GetEntityId(), &AZ::TransformBus::Events::GetWorldTM);
+
+        const AZ::Quaternion yawRotation = AZ::Quaternion::CreateRotationZ(m_yaw);
+        const AZ::Vector3 forward = yawRotation.TransformVector(AZ::Vector3(0.0f, 1.0f, 0.0f));
+        const AZ::Vector3 right = yawRotation.TransformVector(AZ::Vector3(1.0f, 0.0f, 0.0f));
+        const float speed = m_moveSpeed * (m_sprinting ? m_sprintMultiplier : 1.0f);
+        AZ::Vector3 position = world.GetTranslation();
+        position += (right * movement.GetX() + forward * movement.GetY()) * speed * deltaTime;
+
+        const AZ::Quaternion orientation = yawRotation * AZ::Quaternion::CreateRotationX(m_pitch);
+        world.SetRotation(orientation);
+        world.SetTranslation(position);
+        AZ::TransformBus::Event(GetEntityId(), &AZ::TransformBus::Events::SetWorldTM, world);
+
+        m_jumpRequested = false;
+    }
+
+    bool BCFrontlinePlayerComponent::OnInputChannelEventFiltered(const AzFramework::InputChannel& channel)
+    {
+        using namespace AzFramework;
+        const InputChannelId& id = channel.GetInputChannelId();
+        const bool began = channel.GetState() == InputChannel::State::Began;
+        const bool ended = channel.GetState() == InputChannel::State::Ended;
+        const float value = channel.GetValue();
+
+        if (id == InputDeviceKeyboard::Key::AlphanumericW) m_keyForward = !ended;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericS) m_keyBack = !ended;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericA) m_keyLeft = !ended;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericD) m_keyRight = !ended;
+        else if (id == InputDeviceKeyboard::Key::ModifierShiftL) m_sprinting = !ended;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericR && began) m_reloadRequested = true;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericQ && began) m_switchRequested = true;
+        else if (id == InputDeviceKeyboard::Key::Space && began) m_jumpRequested = true;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericC) m_crouched = !ended;
+        else if (id == InputDeviceKeyboard::Key::AlphanumericZ) m_prone = !ended;
+        else if (id == InputDeviceMouse::Button::Left) m_fireHeld = !ended;
+        else if (id == InputDeviceMouse::Button::Right) m_aiming = !ended;
+        else if (id == InputDeviceMouse::Movement::X) m_lookDelta.SetX(m_lookDelta.GetX() + value * 0.0025f);
+        else if (id == InputDeviceMouse::Movement::Y) m_lookDelta.SetY(m_lookDelta.GetY() + value * 0.0025f);
+
+        if (id == InputDeviceTouch::Touch::Index0 || id == InputDeviceTouch::Touch::Index1)
+        {
+            const InputChannel::PositionData2D* positionData = channel.GetCustomData<InputChannel::PositionData2D>();
+            if (!positionData)
+            {
+                return false;
+            }
+
+            const AZ::Vector2 point = positionData->m_normalizedPosition;
+            if (began)
+            {
+                if (point.GetX() < 0.5f && m_moveTouchId.GetNameCrc32() == InputChannelId("BCFrontline_InvalidTouch").GetNameCrc32())
+                {
+                    m_moveTouchId = id;
+                    m_moveTouchStart = point;
+                    m_touchMove = AZ::Vector2::CreateZero();
+                }
+                else if (point.GetX() >= 0.5f && m_lookTouchId.GetNameCrc32() == InputChannelId("BCFrontline_InvalidTouch").GetNameCrc32())
+                {
+                    m_lookTouchId = id;
+                    m_lookTouchLast = point;
+                }
+            }
+            else if (id == m_moveTouchId)
+            {
+                if (ended)
+                {
+                    m_moveTouchId = InputChannelId("BCFrontline_InvalidTouch");
+                    m_touchMove = AZ::Vector2::CreateZero();
+                }
+                else
+                {
+                    AZ::Vector2 delta = point - m_moveTouchStart;
+                    m_touchMove.SetX(AZStd::clamp(delta.GetX() * 5.0f, -1.0f, 1.0f));
+                    m_touchMove.SetY(AZStd::clamp(-delta.GetY() * 5.0f, -1.0f, 1.0f));
+                }
+            }
+            else if (id == m_lookTouchId)
+            {
+                if (ended)
+                {
+                    m_lookTouchId = InputChannelId("BCFrontline_InvalidTouch");
+                }
+                else
+                {
+                    const AZ::Vector2 delta = point - m_lookTouchLast;
+                    m_lookDelta += AZ::Vector2(delta.GetX() * 8.0f, delta.GetY() * 8.0f);
+                    m_lookTouchLast = point;
+                }
+            }
+        }
+
+        return false;
+    }
+}
