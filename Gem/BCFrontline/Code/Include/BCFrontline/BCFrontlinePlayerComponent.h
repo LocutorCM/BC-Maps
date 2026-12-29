@@ -69,6 +69,8 @@ namespace BCFrontline
         AZ::u32 m_weaponIndex = 0;
         float m_fireCooldown = 0.0f;
         float m_reloadTimer = 0.0f;
+        float m_verticalVelocity = 0.0f;
+        AZ::u8 m_appliedStance = 0;
         AZ::EntityId m_hudCanvas;
     };
 }

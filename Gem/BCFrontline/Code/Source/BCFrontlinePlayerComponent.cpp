@@ -9,6 +9,9 @@
 #include <AzCore/Math/Transform.h>
 #include <AzCore/Serialization/SerializeContext.h>
 #include <AzCore/Debug/Trace.h>
+#include <AzFramework/Components/CameraBus.h>
+#include <AzFramework/Physics/CharacterBus.h>
+#include <PhysX/CharacterControllerBus.h>
 #include <AzCore/Interface/Interface.h>
 #include <AzFramework/Physics/PhysicsScene.h>
 #include <AzFramework/Physics/Common/PhysicsSimulatedBody.h>
@@ -231,8 +234,51 @@ namespace BCFrontline
 
         const AZ::Quaternion orientation = yawRotation * AZ::Quaternion::CreateRotationX(m_pitch);
         world.SetRotation(orientation);
-        world.SetTranslation(position);
-        AZ::TransformBus::Event(GetEntityId(), &AZ::TransformBus::Events::SetWorldTM, world);
+
+        // Prefer the PhysX character controller when one is attached to this entity.
+        // It supplies collision-aware movement; the transform fallback keeps editor
+        // prototyping possible before the controller component is added.
+        if (Physics::CharacterRequestBus::HasHandlers(GetEntityId()))
+        {
+            AZ::Vector3 observedVelocity = AZ::Vector3::CreateZero();
+            Physics::CharacterRequestBus::EventResult(
+                observedVelocity, GetEntityId(), &Physics::CharacterRequests::GetVelocity);
+
+            if (observedVelocity.GetZ() > -0.10f && observedVelocity.GetZ() < 0.10f && m_verticalVelocity <= 0.0f)
+            {
+                m_verticalVelocity = 0.0f;
+            }
+            if (m_jumpRequested && AZStd::abs(observedVelocity.GetZ()) < 0.15f)
+            {
+                m_verticalVelocity = 6.2f;
+            }
+            m_verticalVelocity -= 18.0f * deltaTime;
+
+            const AZ::Vector3 desiredVelocity =
+                (right * movement.GetX() + forward * movement.GetY()) * speed
+                + AZ::Vector3(0.0f, 0.0f, m_verticalVelocity);
+            Physics::CharacterRequestBus::Event(
+                GetEntityId(), &Physics::CharacterRequests::AddVelocityForTick, desiredVelocity);
+
+            const AZ::u8 stance = m_prone ? 2 : (m_crouched ? 1 : 0);
+            if (stance != m_appliedStance)
+            {
+                const float height = stance == 2 ? 0.72f : (stance == 1 ? 1.15f : 1.8f);
+                PhysX::CharacterControllerRequestBus::Event(
+                    GetEntityId(), &PhysX::CharacterControllerRequests::Resize, height);
+                m_appliedStance = stance;
+            }
+        }
+        else
+        {
+            world.SetTranslation(position);
+            AZ::TransformBus::Event(GetEntityId(), &AZ::TransformBus::Events::SetWorldTM, world);
+        }
+
+        // Camera FOV responds to ADS even before a weapon view model is attached.
+        Camera::CameraRequestBus::Event(
+            GetEntityId(), &Camera::CameraRequestBus::Events::SetFovRadians,
+            m_aiming ? 0.785398f : 1.221730f);
 
         m_jumpRequested = false;
     }

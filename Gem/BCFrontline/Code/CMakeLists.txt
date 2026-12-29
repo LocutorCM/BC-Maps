@@ -12,6 +12,7 @@ ly_add_target(
             AZ::AzFramework
             Gem::LyShine.Clients
             Gem::VirtualGamepad.Clients
+            Gem::PhysX5.Clients
 )
 
 ly_add_target(

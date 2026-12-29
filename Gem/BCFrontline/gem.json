@@ -25,7 +25,8 @@
   ],
   "dependencies": [
     "LyShine",
-    "VirtualGamepad"
+    "VirtualGamepad",
+    "PhysX5"
   ],
   "compatible_engines": [],
   "engine_api_dependencies": []
