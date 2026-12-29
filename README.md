@@ -39,3 +39,11 @@ La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/Defau
 
 ## O3DE y Android
 La creación y exportación del juego requiere el motor O3DE registrado, Asset Processor y el SDK/NDK de Android compatibles. El workflow de validación de este repositorio no compila el motor ni genera un APK.
+
+### Cómo probar la demo
+1. Abre [la ejecución de validación y empaquetado](https://github.com/LocutorCM/BC-Maps/actions/runs/52496194511).
+2. Descarga el artefacto `bc-frontline-browser-demo` en la sección **Artifacts**.
+3. Extrae el ZIP en el teléfono y abre `index.html` con Chrome en horizontal. Si Android pregunta, elige Chrome.
+4. Pulsa **INICIAR MISIÓN**. El stick izquierdo mueve, el derecho gira la cámara y los botones ejecutan las acciones.
+
+El paquete es una demo web local; no se instala como APK y no contiene todavía el juego 3D nativo.
