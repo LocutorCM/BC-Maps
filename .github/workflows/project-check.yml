@@ -1,0 +1,49 @@
+name: O3DE Project Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate O3DE project manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          project = json.loads(Path("project.json").read_text(encoding="utf-8"))
+          required = ("project_name", "project_id", "display_name", "engine", "engine_version")
+          missing = [key for key in required if not project.get(key)]
+          if missing:
+              raise SystemExit(f"Missing project fields: {missing}")
+          if project["project_name"] != "BCMaps":
+              raise SystemExit("Unexpected project_name")
+          if project["engine"] != "o3de":
+              raise SystemExit("Project engine must be o3de")
+          print(f"Valid O3DE project: {project['display_name']} / engine {project['engine_version']}")
+          PY
+
+      - name: Validate required project files
+        run: |
+          test -s CMakeLists.txt
+          test -s game.cfg
+          test -s Assets/README.md
+          test -s docs/TECHNICAL_PLAN.md
+          echo "Project foundation files are present."
+
+      - name: Report build status
+        run: |
+          echo "Metadata validation only."
+          echo "A full O3DE Android APK build requires the registered O3DE engine, Android SDK/NDK, asset processing and Android export."
