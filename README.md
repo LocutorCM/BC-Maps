@@ -26,8 +26,13 @@ Buscamos una presentación militar realista: materiales PBR, texturas detalladas
 
 Se añadió `PlayablePrototype/`: una demo FPS 2.5D autónoma, en horizontal y compatible con pantalla táctil, con movimiento, giro de cámara, disparo, apuntado, recarga, cambio de rifle/pistola, enemigos que persiguen y atacan, salud, munición y objetivo de ocho enemigos. Incluye caché de service worker para volver a abrirla sin conexión después de la primera carga. Esta demo sirve para probar el bucle de juego y los controles en el teléfono; **no es todavía el juego 3D final de O3DE ni un APK**. El workflow `playable-prototype.yml` valida JavaScript y publica la carpeta en GitHub Pages cuando Pages está habilitado en el repositorio.
 
-## Estado real
-La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/DefaultLevel.prefab`) con suelo físico, cámara de editor e iluminación direccional, basado en el DefaultProject de O3DE. También están configurados el manifiesto Android horizontal y la especificación de controles táctiles. Se añadió el gem local `Gem/BCFrontline` con `BCFrontlinePlayerComponent`: movimiento WASD, sprint, cámara con mouse y dos zonas táctiles para movimiento/mirada, además de estado local de cargador, cadencia y recarga para rifle y pistola. Es una base de control, no una misión lista: el disparo aún no crea proyectiles ni aplica daño, y faltan colisiones del jugador, botones de combate y HUD de munición/salud, modelos/animaciones de armas, enemigos, objetivos, arte de producción y exportación Android. Todavía no hay APK.
+## Estado real del juego nativo
+La base O3DE y el gem `Gem/BCFrontline` contienen componentes C++ iniciales para entrada, movimiento, cámara, estado de armas, hitscan, daño y un enemigo de persecución. También están definidos el paquete Android horizontal y los controles táctiles. Esta base todavía no constituye una misión jugable completa: falta integrar y probar el jugador en un prefab runtime con Character Controller, cámara y colisiones correctas; completar el HUD y los botones táctiles de combate; conectar modelos y animaciones; crear navegación/IA de producción, objetivos y campaña; importar y optimizar los assets en O3DE; compilar el proyecto con O3DE 26.10.0 y exportar/probar un APK nativo.
+
+Se eliminó el empaquetado Capacitor que convertía la demo web en un APK. No se presentará esa demo como juego nativo. La demo 2.5D de navegador se conserva únicamente como prueba auxiliar de controles.
+
+## Primer paquete de arte 3D nativo
+Se añadió `Tools/Art/generate_coastal_scene.py`, que genera un FBX modular del distrito portuario costero y un prop de carabina en primera persona, con materiales PBR y texturas de color. El workflow `native-assets.yml` genera y publica el arte como artefacto `BC-Frontline-Native-3D-Assets`. Este primer pase es geometría modular de entorno y un modelo de arma sin rig/animación; todavía debe importarse con O3DE Asset Processor, integrarse en un prefab de nivel y recibir arte hero, mapas normales/roughness dedicados, personajes y animaciones.
 
 ## Documentos
 - [Primera base jugable y limitaciones](docs/PLAYABLE_SLICE.md)
@@ -36,14 +41,10 @@ La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/Defau
 - [Diseño general](docs/GAME_DESIGN.md)
 - [Controles táctiles y HUD](docs/TOUCH_CONTROLS.md)
 - [Dirección de arte y texturas](docs/ART_DIRECTION.md)
+- [Generación e integración de assets 3D nativos](docs/NATIVE_3D_ASSETS.md)
 
 ## O3DE y Android
 La creación y exportación del juego requiere el motor O3DE registrado, Asset Processor y el SDK/NDK de Android compatibles. El workflow de validación de este repositorio no compila el motor ni genera un APK.
 
-### Cómo probar la demo
-1. Abre [la ejecución de validación y empaquetado](https://github.com/LocutorCM/BC-Maps/actions/runs/52496194511).
-2. Descarga el artefacto `bc-frontline-browser-demo` en la sección **Artifacts**.
-3. Extrae el ZIP en el teléfono y abre `index.html` con Chrome en horizontal. Si Android pregunta, elige Chrome.
-4. Pulsa **INICIAR MISIÓN**. El stick izquierdo mueve, el derecho gira la cámara y los botones ejecutan las acciones.
-
-El paquete es una demo web local; no se instala como APK y no contiene todavía el juego 3D nativo.
+### Cómo probar la demo auxiliar
+La demo web se mantiene separada del juego nativo. Puedes obtener su paquete desde el workflow `playable-prototype.yml` y abrir `PlayablePrototype/index.html` en Chrome. No es un APK, no usa O3DE y no representa la calidad final del juego.
