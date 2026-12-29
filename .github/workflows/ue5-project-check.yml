@@ -1,4 +1,4 @@
-name: UE5 project scaffold check
+name: UE5 macOS project check
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - 'BCFrontlineUE5.uproject'
       - 'Source/**'
       - 'Config/**'
+      - 'docs/UE5_MIGRATION_PLAN.md'
       - '.github/workflows/ue5-project-check.yml'
   pull_request:
     branches: [ue5-migration]
@@ -17,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate UE5 project descriptor and source layout
+      - name: Validate UE5 macOS Intel project structure
         run: |
           python3 - <<'PY'
           import json
@@ -25,9 +26,10 @@ jobs:
 
           root = Path(".")
           project = json.loads((root / "BCFrontlineUE5.uproject").read_text())
-          assert project["EngineAssociation"] == "5.8"
+          assert project["EngineAssociation"] == "5.2"
           assert any(m["Name"] == "BCFrontlineUE5" for m in project["Modules"])
           assert any(p["Name"] == "EnhancedInput" and p["Enabled"] for p in project["Plugins"])
+          assert not any(p["Name"] == "AndroidPermission" for p in project["Plugins"])
 
           required = [
               "Source/BCFrontlineUE5/BCFrontlineUE5.Build.cs",
@@ -37,14 +39,18 @@ jobs:
               "Source/BCFrontlineUE5/Public/BCFrontlineGameMode.h",
               "Source/BCFrontlineUE5/Private/BCFrontlineGameMode.cpp",
               "Config/DefaultEngine.ini",
+              "Config/DefaultScalability.ini",
               "docs/UE5_MIGRATION_PLAN.md",
           ]
           missing = [p for p in required if not (root / p).is_file()]
-          assert not missing, f"Missing UE5 scaffold files: {missing}"
+          assert not missing, f"Missing files: {missing}"
 
           config = (root / "Config/DefaultEngine.ini").read_text()
-          for token in ("com.locutorcm.bcfrontline", "bSupportsLandscapeOrientation=True", "bSupportsPortraitOrientation=False"):
-              assert token in config, f"Missing Android setting: {token}"
+          assert "bBuildForIntel=True" in config
+          assert "bBuildForAppleSilicon=False" in config
+          assert "r.Nanite.ProjectEnabled=False" in config
+          assert "r.DynamicGlobalIlluminationMethod=0" in config
+          assert not any("Android" in line for line in config.splitlines())
 
-          print("UE5 scaffold validation passed. This does not compile Unreal Engine or produce an APK.")
+          print("macOS Intel scaffold validation passed; Unreal compilation is not performed here.")
           PY
