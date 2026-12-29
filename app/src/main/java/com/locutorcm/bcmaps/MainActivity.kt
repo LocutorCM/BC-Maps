@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         searchBox = EditText(this).apply {
             hint = "Buscar lugares o direcciones"
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setPadding(dp(12), 0, dp(8), 0)
             setTextColor(Color.rgb(23, 33, 43))
