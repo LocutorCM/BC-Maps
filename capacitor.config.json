@@ -1,8 +1,0 @@
-{
-  "appId": "com.locutorcm.bcfrontline",
-  "appName": "BC Frontline",
-  "webDir": "PlayablePrototype",
-  "server": {
-    "androidScheme": "https"
-  }
-}
