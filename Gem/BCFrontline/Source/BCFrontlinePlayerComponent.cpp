@@ -14,7 +14,7 @@
 #include <AzFramework/Input/Devices/Mouse/InputDeviceMouse.h>
 #include <AzFramework/Input/Devices/Touch/InputDeviceTouch.h>
 
-#include <algorithm>
+#include <AzCore/std/algorithm.h>
 
 namespace BCFrontline
 {
@@ -194,7 +194,7 @@ namespace BCFrontline
         else if (id == InputDeviceKeyboard::Key::ModifierShiftL) m_sprinting = !ended;
         else if (id == InputDeviceKeyboard::Key::AlphanumericR && began) m_reloadRequested = true;
         else if (id == InputDeviceKeyboard::Key::AlphanumericQ && began) m_switchRequested = true;
-        else if (id == InputDeviceKeyboard::Key::Space && began) m_jumpRequested = true;
+        else if (id == InputDeviceKeyboard::Key::EditSpace && began) m_jumpRequested = true;
         else if (id == InputDeviceKeyboard::Key::AlphanumericC) m_crouched = !ended;
         else if (id == InputDeviceKeyboard::Key::AlphanumericZ) m_prone = !ended;
         else if (id == InputDeviceMouse::Button::Left) m_fireHeld = !ended;
