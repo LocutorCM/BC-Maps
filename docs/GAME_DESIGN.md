@@ -53,4 +53,4 @@ Initial environment: a fictional coastal district inspired by Ensenada, with wat
 - Multiplayer: out of scope for the first playable release.
 
 ## Current status
-This is a design brief and project scaffold. No playable level, touch HUD, functional weapons, finished realistic 3D assets, campaign or APK has been delivered yet.
+The repository now includes an O3DE DefaultProject-derived starter prefab at `Levels/DefaultLevel/DefaultLevel.prefab` with a ground plane, editor camera and directional sun. It is an editor starting environment, not yet a playable FPS mission. The touch layout remains a configuration/specification and is not wired to runtime input. No FPS player controller, in-game HUD, functional weapon, enemy AI, mission logic, original production art or Android APK has been delivered yet.
