@@ -6,6 +6,7 @@
 #include <AzCore/Module/Module.h>
 #include <BCFrontline/BCFrontlinePlayerComponent.h>
 #include <BCFrontline/BCFrontlineTargetComponent.h>
+#include <BCFrontline/BCFrontlineEnemyComponent.h>
 
 namespace BCFrontline
 {
@@ -19,7 +20,8 @@ namespace BCFrontline
         {
             m_descriptors.insert(m_descriptors.end(), {
                 BCFrontlinePlayerComponent::CreateDescriptor(),
-                BCFrontlineTargetComponent::CreateDescriptor()
+                BCFrontlineTargetComponent::CreateDescriptor(),
+                BCFrontlineEnemyComponent::CreateDescriptor()
             });
         }
     };

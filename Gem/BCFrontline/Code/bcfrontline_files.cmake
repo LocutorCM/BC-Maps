@@ -2,6 +2,8 @@ set(FILES
     Include/BCFrontline/BCFrontlinePlayerComponent.h
     Include/BCFrontline/BCFrontlineDamageBus.h
     Include/BCFrontline/BCFrontlineTargetComponent.h
+    Include/BCFrontline/BCFrontlineEnemyComponent.h
     Source/BCFrontlinePlayerComponent.cpp
     Source/BCFrontlineTargetComponent.cpp
+    Source/BCFrontlineEnemyComponent.cpp
 )
