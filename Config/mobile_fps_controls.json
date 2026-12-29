@@ -32,7 +32,8 @@
       ],
       "radius": 0.065,
       "action": "fire",
-      "mode": "hold"
+      "mode": "hold",
+      "input_channel": "virtual_gamepad_button_fire"
     },
     "aim": {
       "anchor": "right",
@@ -51,7 +52,8 @@
         0.86
       ],
       "radius": 0.045,
-      "action": "reload"
+      "action": "reload",
+      "input_channel": "virtual_gamepad_button_reload"
     },
     "jump": {
       "anchor": "right",
@@ -60,7 +62,8 @@
         0.48
       ],
       "radius": 0.045,
-      "action": "jump"
+      "action": "jump",
+      "input_channel": "virtual_gamepad_button_jump"
     },
     "crouch": {
       "anchor": "right",
@@ -69,7 +72,8 @@
         0.48
       ],
       "radius": 0.045,
-      "action": "crouch"
+      "action": "crouch",
+      "input_channel": "virtual_gamepad_button_crouch"
     },
     "prone": {
       "anchor": "right",
@@ -78,7 +82,8 @@
         0.48
       ],
       "radius": 0.04,
-      "action": "prone"
+      "action": "prone",
+      "input_channel": "virtual_gamepad_button_prone"
     },
     "sprint": {
       "anchor": "left",
@@ -87,7 +92,8 @@
         0.68
       ],
       "radius": 0.045,
-      "action": "sprint"
+      "action": "sprint",
+      "input_channel": "virtual_gamepad_button_sprint"
     },
     "grenade": {
       "anchor": "right",
@@ -109,7 +115,8 @@
     },
     "interact": {
       "anchor": "contextual",
-      "action": "interact"
+      "action": "interact",
+      "input_channel": "virtual_gamepad_button_interact"
     },
     "pause": {
       "anchor": "top_right",
@@ -118,7 +125,8 @@
         0.07
       ],
       "radius": 0.035,
-      "action": "pause"
+      "action": "pause",
+      "input_channel": "virtual_gamepad_button_pause"
     }
   },
   "customization": {
