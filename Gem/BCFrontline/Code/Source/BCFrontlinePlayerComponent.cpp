@@ -15,8 +15,6 @@
 #include <BCFrontline/BCFrontlineDamageBus.h>
 #include <LyShine/Bus/UiCanvasManagerBus.h>
 #include <LyShine/Bus/UiCanvasBus.h>
-#include <LyShine/Bus/UiCanvasManagerBus.h>
-#include <LyShine/Bus/UiCanvasBus.h>
 
 #include <AzFramework/Input/Devices/Keyboard/InputDeviceKeyboard.h>
 #include <AzFramework/Input/Devices/Mouse/InputDeviceMouse.h>
@@ -28,7 +26,6 @@ namespace BCFrontline
 {
     namespace
     {
-        constexpr float TouchDeadZone = 0.035f;
         constexpr float PitchLimit = 1.48f;
         constexpr float RifleShotInterval = 0.105f;
         constexpr float PistolShotInterval = 0.22f;
@@ -133,7 +130,7 @@ namespace BCFrontline
             playerTransform, GetEntityId(), &AZ::TransformBus::Events::GetWorldTM);
 
         AzPhysics::RayCastRequest request;
-        request.m_start = playerTransform.GetTranslation() + AZ::Vector3(0.0f, 0.0f, 1.55f);
+        request.m_start = playerTransform.GetTranslation();
         request.m_direction = playerTransform.GetBasisY().GetNormalized();
         request.m_distance = 150.0f;
         request.m_filterCallback = [playerId = GetEntityId()](
