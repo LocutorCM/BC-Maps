@@ -25,6 +25,7 @@ namespace BCFrontline
 
     private:
         void ApplyDamage(float amount, const AZ::Vector3& impactPoint) override;
+        bool IsAlive() const override;
         float m_maxHealth = 100.0f;
         float m_health = 100.0f;
         bool m_destroyed = false;

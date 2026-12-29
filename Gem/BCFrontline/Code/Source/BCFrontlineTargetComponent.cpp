@@ -42,6 +42,11 @@ namespace BCFrontline
         DamageRequestBus::Handler::BusDisconnect();
     }
 
+    bool BCFrontlineTargetComponent::IsAlive() const
+    {
+        return !m_destroyed;
+    }
+
     void BCFrontlineTargetComponent::ApplyDamage(float amount, const AZ::Vector3& impactPoint)
     {
         AZ_UNUSED(impactPoint);

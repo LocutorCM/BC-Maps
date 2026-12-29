@@ -50,7 +50,9 @@ namespace BCFrontline
 
     void BCFrontlineEnemyComponent::OnTick(float deltaTime, AZ::ScriptTimePoint)
     {
-        if (!m_playerEntity.IsValid() || deltaTime <= 0.0f)
+        bool isAlive = true;
+        DamageRequestBus::EventResult(isAlive, GetEntityId(), &DamageRequests::IsAlive);
+        if (!isAlive || !m_playerEntity.IsValid() || deltaTime <= 0.0f)
         {
             return;
         }

@@ -62,6 +62,7 @@ namespace BCFrontline
         m_yaw = 0.0f;
         m_pitch = 0.0f;
         m_touchMove = AZ::Vector2::CreateZero();
+        m_virtualMove = AZ::Vector2::CreateZero();
         m_lookDelta = AZ::Vector2::CreateZero();
         m_moveTouchId = AzFramework::InputChannelId("BCFrontline_InvalidTouch");
         m_lookTouchId = AzFramework::InputChannelId("BCFrontline_InvalidTouch");

@@ -17,6 +17,7 @@ namespace BCFrontline
         static constexpr AZ::EBusAddressPolicy AddressPolicy = AZ::EBusAddressPolicy::ById;
         static constexpr AZ::EBusHandlerPolicy HandlerPolicy = AZ::EBusHandlerPolicy::Single;
         virtual void ApplyDamage(float amount, const AZ::Vector3& impactPoint) = 0;
+        virtual bool IsAlive() const = 0;
     };
     using DamageRequestBus = AZ::EBus<DamageRequests>;
 }
