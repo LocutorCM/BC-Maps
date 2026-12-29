@@ -34,3 +34,10 @@ The game is designed for landscape orientation and two-thumb play. This document
 - Buttons need generous hit targets and must be tested on real devices.
 - Pause and settings must release movement/fire input safely.
 - Landscape orientation must remain locked during gameplay and menus.
+
+
+## Input implementado en la base actual
+
+- Desktop: WASD, Shift para correr, mouse para mirar, clic izquierdo para disparar, clic derecho para apuntar, R para recargar, Q para cambiar arma, Space para solicitar salto, C para agacharse y Z para tumbarse.
+- Android: un dedo en la mitad izquierda controla movimiento y otro en la mitad derecha controla la mirada.
+- Las acciones de apuntar, saltar y posturas todavía no están conectadas a animaciones, física o un HUD visible. El componente no sustituye un controlador de personaje PhysX.
