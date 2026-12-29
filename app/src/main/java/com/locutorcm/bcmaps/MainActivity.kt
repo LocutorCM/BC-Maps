@@ -2,17 +2,21 @@ package com.locutorcm.bcmaps
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -20,130 +24,142 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.offline.OfflineManager
+import org.maplibre.android.offline.OfflineRegion
+import org.maplibre.android.offline.OfflineRegionError
+import org.maplibre.android.offline.OfflineRegionStatus
+import org.maplibre.android.offline.OfflineTilePyramidRegionDefinition
 import java.util.Locale
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private lateinit var mapView: MapView
-    private var map: MapLibreMap? = null
     private lateinit var searchBox: EditText
+    private lateinit var offlineStatus: TextView
+    private lateinit var saveOfflineButton: TextView
+    private var map: MapLibreMap? = null
+    private var lastDestination: LatLng? = null
     private val startPoint = LatLng(31.8667, -116.5964)
     private val lightStyle = "https://tiles.openfreemap.org/styles/liberty"
     private val darkStyle = "https://tiles.openfreemap.org/styles/dark"
+    private val blue = Color.rgb(22, 135, 255)
+    private val turquoise = Color.rgb(0, 194, 168)
+    private val purple = Color.rgb(124, 77, 255)
+    private val ink = Color.rgb(15, 27, 43)
+    private val offlineManager by lazy { OfflineManager.getInstance(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
-
-        val root = FrameLayout(this)
+        val root = FrameLayout(this).apply { setBackgroundColor(ink) }
         mapView = MapView(this)
         root.addView(mapView, FrameLayout.LayoutParams(-1, -1))
         mapView.onCreate(savedInstanceState)
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = rounded(Color.WHITE, dp(20))
-            elevation = dp(8).toFloat()
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = panelBackground()
+            elevation = dp(10).toFloat()
         }
-        val headerParams = FrameLayout.LayoutParams(-1, -2, Gravity.TOP)
-        headerParams.setMargins(dp(12), dp(12), dp(12), 0)
-        root.addView(header, headerParams)
-
-        header.addView(TextView(this).apply {
-            text = "📍  BC Maps"
-            textSize = 21f
-            setTextColor(Color.rgb(23, 33, 43))
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding(dp(4), 0, 0, dp(7))
+        root.addView(header, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply {
+            setMargins(dp(12), dp(12), dp(12), 0)
         })
 
-        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val brandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        brandRow.addView(TextView(this).apply {
+            text = "BC"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD; setTextColor(blue)
+        })
+        brandRow.addView(TextView(this).apply {
+            text = " MAPS"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+        })
+        brandRow.addView(TextView(this).apply {
+            text = "  MÉXICO"; textSize = 10f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(turquoise); setPadding(dp(8), dp(5), dp(8), dp(5))
+            background = rounded(Color.argb(35, 0, 194, 168), dp(20))
+        })
+        header.addView(brandRow)
+        header.addView(TextView(this).apply {
+            text = "Explora. Encuentra. Llega."; textSize = 11f
+            setTextColor(Color.rgb(181, 199, 219)); setPadding(0, dp(2), 0, dp(9))
+        })
+
+        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         searchBox = EditText(this).apply {
-            hint = "Buscar lugares o direcciones"
-            textSize = 14f
-            setSingleLine(true)
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setPadding(dp(12), 0, dp(8), 0)
-            setTextColor(Color.rgb(23, 33, 43))
-            background = rounded(Color.rgb(244, 247, 250), dp(13))
+            hint = "Buscar lugares, direcciones..."
+            textSize = 14f; setSingleLine(true); imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setPadding(dp(12), 0, dp(8), 0); setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(154, 171, 191)); background = rounded(Color.rgb(37, 52, 72), dp(14))
         }
         searchRow.addView(searchBox, LinearLayout.LayoutParams(0, dp(48), 1f))
-        val search = Button(this).apply {
-            text = "Buscar"
-            isAllCaps = false
-            textSize = 12f
-            setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(22, 135, 255), dp(13))
-        }
-        searchRow.addView(search, LinearLayout.LayoutParams(dp(86), dp(48)))
+        val searchButton = actionButton("BUSCAR", blue)
+        searchRow.addView(searchButton, LinearLayout.LayoutParams(dp(86), dp(48)).apply { marginStart = dp(7) })
         header.addView(searchRow)
-        search.setOnClickListener { searchPlace() }
+        searchButton.setOnClickListener { searchPlace() }
         searchBox.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_SEARCH) { searchPlace(); true } else false
         }
 
-        val categories = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(9), 0, 0)
-        }
-        listOf("Restaurantes", "Cafés", "Gasolineras", "Hoteles", "Farmacias", "Playas").forEach { name ->
+        val categories = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val categoryNames = listOf("Restaurantes", "Cafés", "Gasolineras", "Hoteles", "Farmacias", "Playas")
+        categoryNames.forEachIndexed { index, name ->
+            val tint = if (index % 3 == 0) blue else if (index % 3 == 1) turquoise else purple
             val chip = TextView(this).apply {
-                text = name
-                textSize = 11f
-                setTextColor(Color.rgb(35, 70, 95))
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                background = rounded(Color.rgb(239, 246, 250), dp(18))
+                text = name; textSize = 11f; setTextColor(Color.WHITE)
+                setPadding(dp(11), dp(8), dp(11), dp(8))
+                background = rounded(Color.argb(42, Color.red(tint), Color.green(tint), Color.blue(tint)), dp(18))
             }
-            val lp = LinearLayout.LayoutParams(-2, -2)
-            lp.marginEnd = dp(6)
-            categories.addView(chip, lp)
+            categories.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(7) })
             chip.setOnClickListener { searchBox.setText(name); searchPlace() }
         }
-        val horizontal = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(categories)
-        }
-        header.addView(horizontal)
+        header.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false; setPadding(0, dp(10), 0, 0); addView(categories)
+        })
 
-        val controls = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, dp(18))
-            elevation = dp(7).toFloat()
+        val rightControls = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; background = panelBackground(); elevation = dp(8).toFloat()
         }
-        addControl(controls, "＋") { map?.animateCamera(CameraUpdateFactory.zoomIn()) }
-        addControl(controls, "－") { map?.animateCamera(CameraUpdateFactory.zoomOut()) }
-        addControl(controls, "◎") { locateMe() }
-        addControl(controls, "Mapa") { map?.setStyle(lightStyle) }
-        addControl(controls, "Oscuro") { map?.setStyle(darkStyle) }
-        root.addView(controls, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply {
-            setMargins(0, dp(80), dp(13), dp(35))
+        addMapControl(rightControls, "+") { map?.animateCamera(CameraUpdateFactory.zoomIn()) }
+        addMapControl(rightControls, "−") { map?.animateCamera(CameraUpdateFactory.zoomOut()) }
+        addMapControl(rightControls, "◎") { locateMe() }
+        addMapControl(rightControls, "3D") { map?.animateCamera(CameraUpdateFactory.tiltTo(45.0)) }
+        root.addView(rightControls, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            setMargins(0, dp(80), dp(12), dp(30))
         })
 
         val footer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(13), dp(16), dp(13))
-            background = rounded(Color.WHITE, dp(21))
-            elevation = dp(9).toFloat()
+            orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(12), dp(15), dp(12))
+            background = panelBackground(); elevation = dp(10).toFloat()
         }
-        footer.addView(TextView(this).apply {
-            text = "Explora México"
-            textSize = 17f
-            setTextColor(Color.rgb(23, 33, 43))
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        val footerTop = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        footerTop.addView(TextView(this).apply {
+            text = "Ensenada, Baja California"; textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        footerTop.addView(TextView(this).apply {
+            text = "OFFLINE"; textSize = 10f; typeface = Typeface.DEFAULT_BOLD; setTextColor(turquoise)
+            setPadding(dp(9), dp(6), dp(9), dp(6)); background = rounded(Color.argb(35, 0, 194, 168), dp(20))
         })
+        footer.addView(footerTop)
+        offlineStatus = TextView(this).apply {
+            text = "Mapa listo · Guarda una zona para usarla sin internet"; textSize = 11f
+            setTextColor(Color.rgb(183, 199, 218)); setPadding(0, dp(5), 0, dp(9))
+        }
+        footer.addView(offlineStatus)
+        val footerActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        saveOfflineButton = actionButton("↓  GUARDAR ZONA", turquoise)
+        footerActions.addView(saveOfflineButton, LinearLayout.LayoutParams(0, dp(43), 1f))
+        val directionsButton = actionButton("IR A", purple)
+        footerActions.addView(directionsButton, LinearLayout.LayoutParams(dp(82), dp(43)).apply { marginStart = dp(7) })
+        footer.addView(footerActions)
+        saveOfflineButton.setOnClickListener { downloadVisibleArea() }
+        directionsButton.setOnClickListener { startNavigation() }
         footer.addView(TextView(this).apply {
-            text = "Mapa vectorial · Ensenada, Baja California"
-            textSize = 12f
-            setTextColor(Color.rgb(91, 108, 122))
-            setPadding(0, dp(4), 0, dp(7))
-        })
-        footer.addView(TextView(this).apply {
-            text = "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap"
-            textSize = 9f
-            setTextColor(Color.DKGRAY)
+            text = "© OpenStreetMap · OpenMapTiles · OpenFreeMap"; textSize = 9f
+            setTextColor(Color.rgb(139, 157, 179)); setPadding(0, dp(8), 0, 0)
         })
         root.addView(footer, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
             setMargins(dp(12), 0, dp(12), dp(12))
@@ -154,39 +170,36 @@ class MainActivity : Activity() {
             map = mapbox
             mapbox.setStyle(lightStyle) {
                 mapbox.cameraPosition = CameraPosition.Builder().target(startPoint).zoom(12.0).build()
+                refreshOfflineList()
             }
         }
-    }
-
-    private fun addControl(parent: LinearLayout, label: String, action: () -> Unit) {
-        val item = TextView(this).apply {
-            text = label
-            textSize = 13f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(27, 48, 66))
-            setPadding(dp(10), dp(11), dp(10), dp(11))
-        }
-        parent.addView(item, LinearLayout.LayoutParams(dp(58), dp(47)))
-        item.setOnClickListener { action() }
     }
 
     private fun searchPlace() {
         val query = searchBox.text.toString().trim()
         if (query.isEmpty()) return
+        offlineStatus.text = "Buscando: $query"
         thread {
             try {
                 @Suppress("DEPRECATION")
-                val matches = Geocoder(this, Locale("es", "MX")).getFromLocationName("$query, México", 1)
+                val results = Geocoder(this, Locale("es", "MX")).getFromLocationName("$query, México", 5)
                 runOnUiThread {
-                    val result = matches?.firstOrNull()
-                    if (result != null) {
-                        map?.animateCamera(CameraUpdateFactory.newLatLngZoom(
-                            LatLng(result.latitude, result.longitude), 15.0
-                        ))
-                    } else Toast.makeText(this, "No se encontró el lugar", Toast.LENGTH_SHORT).show()
+                    val place = results?.firstOrNull()
+                    if (place != null) {
+                        val destination = LatLng(place.latitude, place.longitude)
+                        lastDestination = destination
+                        map?.animateCamera(CameraUpdateFactory.newLatLngZoom(destination, 15.0))
+                        offlineStatus.text = place.getAddressLine(0) ?: "Lugar encontrado"
+                    } else {
+                        offlineStatus.text = "No se encontró el lugar"
+                        Toast.makeText(this, "No se encontró el lugar. Comprueba tu conexión.", Toast.LENGTH_LONG).show()
+                    }
                 }
             } catch (_: Exception) {
-                runOnUiThread { Toast.makeText(this, "No fue posible buscar. Comprueba tu conexión.", Toast.LENGTH_LONG).show() }
+                runOnUiThread {
+                    offlineStatus.text = "No fue posible buscar. El mapa guardado sigue disponible."
+                    Toast.makeText(this, "La búsqueda requiere conexión a internet.", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
@@ -199,22 +212,130 @@ class MainActivity : Activity() {
         }
         try {
             val manager = getSystemService(LOCATION_SERVICE) as LocationManager
-            val last: Location? = manager.getProviders(true).mapNotNull { provider ->
+            val location: Location? = manager.getProviders(true).mapNotNull { provider ->
                 try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
             }.maxByOrNull { it.time }
-            if (last != null) {
-                map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(last.latitude, last.longitude), 16.0))
-            } else Toast.makeText(this, "No hay una ubicación reciente. Activa el GPS y vuelve a tocar.", Toast.LENGTH_LONG).show()
+            if (location != null) {
+                val point = LatLng(location.latitude, location.longitude)
+                lastDestination = point
+                map?.animateCamera(CameraUpdateFactory.newLatLngZoom(point, 16.0))
+                offlineStatus.text = "Ubicación actualizada"
+            } else Toast.makeText(this, "Activa el GPS y espera una ubicación reciente.", Toast.LENGTH_LONG).show()
         } catch (_: SecurityException) {
-            Toast.makeText(this, "Permiso de ubicación no concedido", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Permiso de ubicación no concedido.", Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun rounded(color: Int, radius: Int): android.graphics.drawable.Drawable =
-        android.graphics.drawable.GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radius.toFloat()
+    private fun downloadVisibleArea() {
+        val center = map?.cameraPosition?.target ?: startPoint
+        val bounds = LatLngBounds.from(
+            center.latitude + 0.07, center.longitude + 0.07,
+            center.latitude - 0.07, center.longitude - 0.07
+        )
+        val definition = OfflineTilePyramidRegionDefinition(lightStyle, bounds, 10.0, 15.0, resources.displayMetrics.density)
+        saveOfflineButton.isEnabled = false
+        saveOfflineButton.alpha = 0.6f
+        offlineStatus.text = "Preparando descarga de la zona..."
+        val metadata = "BC Maps · ${center.latitude},${center.longitude}".toByteArray(Charsets.UTF_8)
+
+        offlineManager.createOfflineRegion(definition, metadata, object : OfflineManager.CreateOfflineRegionCallback {
+            override fun onCreate(region: OfflineRegion) {
+                region.setObserver(object : OfflineRegion.OfflineRegionObserver {
+                    override fun onStatusChanged(status: OfflineRegionStatus) {
+                        val total = status.requiredResourceCount
+                        val done = status.completedResourceCount
+                        val percent = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+                        runOnUiThread {
+                            offlineStatus.text = if (status.isComplete) {
+                                "Zona guardada · ${status.completedTileCount} mosaicos disponibles sin conexión"
+                            } else "Descargando mapa offline: $percent% ($done/$total recursos)"
+                            if (status.isComplete) {
+                                region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                                saveOfflineButton.isEnabled = true
+                                saveOfflineButton.alpha = 1f
+                            }
+                        }
+                    }
+                    override fun onError(error: OfflineRegionError) {
+                        runOnUiThread {
+                            offlineStatus.text = "Error descargando: ${error.message}"
+                            saveOfflineButton.isEnabled = true
+                            saveOfflineButton.alpha = 1f
+                        }
+                    }
+                    override fun mapboxTileCountLimitExceeded(limit: Long) {
+                        runOnUiThread {
+                            offlineStatus.text = "Límite de mosaicos alcanzado ($limit). Reduce el área o zoom."
+                            saveOfflineButton.isEnabled = true
+                            saveOfflineButton.alpha = 1f
+                        }
+                    }
+                })
+                region.setDownloadState(OfflineRegion.STATE_ACTIVE)
+                runOnUiThread { offlineStatus.text = "Descargando mapas y etiquetas para uso offline..." }
+            }
+            override fun onError(error: String) {
+                runOnUiThread {
+                    offlineStatus.text = "No se pudo iniciar la descarga: $error"
+                    saveOfflineButton.isEnabled = true
+                    saveOfflineButton.alpha = 1f
+                }
+            }
+        })
+    }
+
+    private fun refreshOfflineList() {
+        offlineManager.listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
+            override fun onList(regions: Array<OfflineRegion>) {
+                if (regions.isNotEmpty()) offlineStatus.text = "${regions.size} zona(s) guardada(s) para uso sin conexión"
+            }
+            override fun onError(error: String) {
+                offlineStatus.text = "Mapa listo · no se pudo consultar el almacenamiento offline"
+            }
+        })
+    }
+
+    private fun startNavigation() {
+        val destination = lastDestination
+        if (destination == null) {
+            Toast.makeText(this, "Busca un destino primero.", Toast.LENGTH_SHORT).show()
+            return
         }
+        val uri = Uri.parse("google.navigation:q=${destination.latitude},${destination.longitude}&mode=d")
+        val intent = Intent(Intent.ACTION_VIEW, uri).setPackage("com.google.android.apps.maps")
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}"
+            )))
+        }
+    }
+
+    private fun addMapControl(parent: LinearLayout, label: String, action: () -> Unit) {
+        val control = TextView(this).apply {
+            text = label; textSize = 18f; typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER; setTextColor(Color.WHITE)
+            setPadding(dp(9), dp(8), dp(9), dp(8)); setBackgroundColor(Color.TRANSPARENT)
+        }
+        parent.addView(control, LinearLayout.LayoutParams(dp(53), dp(48)))
+        control.setOnClickListener { action() }
+    }
+
+    private fun actionButton(label: String, color: Int): TextView = TextView(this).apply {
+        text = label; textSize = 11f; typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = rounded(color, dp(13))
+        isClickable = true; isFocusable = true
+    }
+
+    private fun panelBackground(): GradientDrawable = GradientDrawable().apply {
+        setColor(Color.argb(238, 15, 27, 43)); cornerRadius = dp(20).toFloat()
+        setStroke(dp(1), Color.argb(55, 117, 164, 214))
+    }
+
+    private fun rounded(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
+        setColor(color); cornerRadius = radius.toFloat()
+    }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
