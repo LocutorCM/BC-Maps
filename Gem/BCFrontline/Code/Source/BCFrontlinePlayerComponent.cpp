@@ -64,7 +64,19 @@ namespace BCFrontline
 
         AZ::TickBus::Handler::BusConnect();
         AzFramework::InputChannelEventListener::Connect();
-        AZ_Printf("BCFrontline", "FPS player input component active. WASD / mouse or two-thumb touch enabled.\n");
+        AZ_Printf("BCFrontline", "FPS player input component active. WASD / mouse and virtual gamepad enabled.\\n");
+        UiCanvasManagerBus::BroadcastResult(
+            m_hudCanvas, &UiCanvasManagerInterface::LoadCanvas,
+            AZStd::string("UI/BCFrontline/BCFrontline_Controls.uicanvas"));
+        if (m_hudCanvas.IsValid())
+        {
+            UiCanvasBus::Event(m_hudCanvas, &UiCanvasInterface::SetEnabled, true);
+            UiCanvasBus::Event(m_hudCanvas, &UiCanvasInterface::SetDrawOrder, 100);
+        }
+        else
+        {
+            AZ_Warning("BCFrontline", false, "Could not load BC Frontline touch controls canvas.\\n");
+        }
     }
 
     void BCFrontlinePlayerComponent::Deactivate()
