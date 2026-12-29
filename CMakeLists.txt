@@ -1,16 +1,15 @@
-# O3DE project entry point. Keep aligned with the O3DE 26.10 DefaultProject template.
+# BC Frontline O3DE project entry point.
+# Based on the Open 3D Engine DefaultProject template.
 if(NOT PROJECT_NAME)
-    cmake_minimum_required(VERSION 3.24)
+    cmake_minimum_required(VERSION 3.25)
 
     function(get_engine_finder_cmake_path project_json_file_path path_value)
         if(NOT ${path_value} AND EXISTS "${project_json_file_path}")
             file(READ "${project_json_file_path}" project_json_data)
             string(JSON engine_finder_cmake_value ERROR_VARIABLE json_error GET ${project_json_data} "engine_finder_cmake_path")
-            if(NOT json_error)
-                cmake_path(APPEND CMAKE_CURRENT_SOURCE_DIR "${engine_finder_cmake_value}" engine_finder_cmake_value)
-                if(EXISTS "${engine_finder_cmake_value}")
-                    set(${path_value} "${engine_finder_cmake_value}" PARENT_SCOPE)
-                endif()
+            cmake_path(APPEND CMAKE_CURRENT_SOURCE_DIR "${engine_finder_cmake_value}" engine_finder_cmake_value)
+            if(NOT json_error AND EXISTS "${engine_finder_cmake_value}")
+                set(${path_value} "${engine_finder_cmake_value}" PARENT_SCOPE)
             endif()
         endif()
     endfunction()
@@ -23,6 +22,9 @@ if(NOT PROJECT_NAME)
 
     include(${engine_finder_cmake_path} OPTIONAL)
     find_package(o3de REQUIRED)
-    project(${Name} LANGUAGES C CXX VERSION 0.1.0)
+    project(BCFrontline
+        LANGUAGES C CXX
+        VERSION 0.1.0
+    )
     o3de_initialize()
 endif()
