@@ -1,0 +1,19 @@
+{
+  "project_name": "BCMaps",
+  "project_id": "{8c30a48a-1d64-4bb2-9f5d-8cb7d73e4a21}",
+  "origin": "https://github.com/LocutorCM/BC-Maps",
+  "license": "Apache-2.0",
+  "display_name": "BC Maps",
+  "summary": "Realistic first-person military action game set in a coastal environment.",
+  "canonical_tags": [
+    "Project"
+  ],
+  "user_tags": [
+    "FPS",
+    "Android",
+    "O3DE",
+    "Military"
+  ],
+  "engine": "o3de",
+  "engine_version": "2610.0"
+}
