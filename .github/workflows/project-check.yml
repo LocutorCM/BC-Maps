@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate O3DE project, Android orientation, level and mobile controls
+      - name: Validate O3DE manifests, local gameplay gem, level and Android controls
         run: |
           python3 - <<'PY'
           import json
@@ -25,9 +25,13 @@ jobs:
           android = json.loads(Path("Platform/Android/android_project.json").read_text())
           controls = json.loads(Path("Config/mobile_fps_controls.json").read_text())
           level = json.loads(Path("Levels/DefaultLevel/DefaultLevel.prefab").read_text())
+          gem = json.loads(Path("Gem/BCFrontline/gem.json").read_text())
 
           assert project["project_name"] == "BCFrontline"
           assert project["engine"] == "o3de"
+          assert "Gem" in project["external_subdirectories"]
+          assert "BCFrontline" in project["gem_names"]
+          assert gem["gem_name"] == "BCFrontline"
           assert android["android_settings"]["package_name"] == "com.locutorcm.bcfrontline"
           assert android["android_settings"]["orientation"] == "landscape"
           assert controls["orientation"] == "landscape"
@@ -41,27 +45,41 @@ jobs:
           configured_actions = {
               control["action"] for control in controls["touch"].values()
           }
-          assert required_actions <= configured_actions, (
-              f"Missing touch actions: {required_actions - configured_actions}"
-          )
+          assert required_actions <= configured_actions
 
           assert "ContainerEntity" in level and "Entities" in level
           entity_names = {entity.get("Name") for entity in level["Entities"].values()}
-          assert {"Ground", "Camera", "Sun"} <= entity_names, entity_names
+          assert {"Ground", "Camera", "Sun"} <= entity_names
+
+          component = Path("Gem/BCFrontline/Source/BCFrontlinePlayerComponent.cpp").read_text()
+          header = Path("Gem/BCFrontline/Include/BCFrontline/BCFrontlinePlayerComponent.h").read_text()
+          assert "InputChannelEventListener::Connect" in component
+          assert "InputDeviceTouch::Touch::Index0" in component
+          assert "InputDeviceTouch::Touch::Index1" in component
+          assert "TransformBus::Events::SetWorldTM" in component
+          assert "FireWeapon" in component and "BeginReload" in component
+          assert "BCFrontlinePlayerComponent" in header
+          assert "InputDeviceKeyboard::Key::EditSpace" in component
 
           cmake = Path("CMakeLists.txt").read_text()
+          gem_cmake = Path("Gem/BCFrontline/CMakeLists.txt").read_text()
           assert "project(BCFrontline" in cmake
-          assert "${Name}" not in cmake, "Unexpanded O3DE template placeholder remains"
+          assert "${Name}" not in cmake
+          assert "o3de_gem_setup" in gem_cmake
+          assert "Gem/BCFrontline/gem.json" not in project.get("external_subdirectories", [])
 
           for required in [
               "CMakeLists.txt", "CMakePresets.json", "game.cfg",
               "docs/GAME_DESIGN.md", "docs/ART_DIRECTION.md",
-              "docs/TOUCH_CONTROLS.md", "Assets/README.md",
-              "Levels/DefaultLevel/DefaultLevel.prefab"
+              "docs/TOUCH_CONTROLS.md", "docs/PLAYABLE_SLICE.md",
+              "docs/ANDROID_BUILD.md", "Assets/README.md",
+              "Levels/DefaultLevel/DefaultLevel.prefab",
+              "Gem/BCFrontline/bcfrontline_files.cmake"
           ]:
               assert Path(required).is_file(), f"Missing {required}"
 
-          print("BC Frontline manifests, O3DE starter level, landscape mode and touch specification are valid.")
+          print("BC Frontline O3DE project, local gem, touch input source and Android manifests validated.")
+          print("This is static validation only; it does not compile O3DE or produce an APK.")
           PY
       - name: Confirm obsolete Maps application is absent
         run: |
