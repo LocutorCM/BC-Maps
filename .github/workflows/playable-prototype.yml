@@ -32,7 +32,7 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('PlayablePrototype/index.html','utf8');
-          const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).join('\\n');
+          const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n');
           if (!script) throw new Error('Game JavaScript not found');
           fs.writeFileSync('/tmp/bc-frontline.js', script);
           JSON.parse(fs.readFileSync('PlayablePrototype/manifest.webmanifest','utf8'));
