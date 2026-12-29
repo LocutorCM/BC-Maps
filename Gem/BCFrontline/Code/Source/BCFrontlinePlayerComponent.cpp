@@ -11,6 +11,8 @@
 #include <AzCore/Debug/Trace.h>
 #include <LyShine/Bus/UiCanvasManagerBus.h>
 #include <LyShine/Bus/UiCanvasBus.h>
+#include <LyShine/Bus/UiCanvasManagerBus.h>
+#include <LyShine/Bus/UiCanvasBus.h>
 
 #include <AzFramework/Input/Devices/Keyboard/InputDeviceKeyboard.h>
 #include <AzFramework/Input/Devices/Mouse/InputDeviceMouse.h>
