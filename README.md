@@ -22,6 +22,10 @@ Buscamos una presentación militar realista: materiales PBR, texturas detalladas
 - Física: PhysX.
 - Entrada: O3DE Input System, controles táctiles y soporte opcional de gamepad.
 
+## Prototipo jugable de prueba (navegador)
+
+Se añadió `PlayablePrototype/`: una demo FPS 2.5D autónoma, en horizontal y compatible con pantalla táctil, con movimiento, giro de cámara, disparo, apuntado, recarga, cambio de rifle/pistola, enemigos que persiguen y atacan, salud, munición y objetivo de ocho enemigos. Incluye caché de service worker para volver a abrirla sin conexión después de la primera carga. Esta demo sirve para probar el bucle de juego y los controles en el teléfono; **no es todavía el juego 3D final de O3DE ni un APK**. El workflow `playable-prototype.yml` valida JavaScript y publica la carpeta en GitHub Pages cuando Pages está habilitado en el repositorio.
+
 ## Estado real
 La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/DefaultLevel.prefab`) con suelo físico, cámara de editor e iluminación direccional, basado en el DefaultProject de O3DE. También están configurados el manifiesto Android horizontal y la especificación de controles táctiles. Se añadió el gem local `Gem/BCFrontline` con `BCFrontlinePlayerComponent`: movimiento WASD, sprint, cámara con mouse y dos zonas táctiles para movimiento/mirada, además de estado local de cargador, cadencia y recarga para rifle y pistola. Es una base de control, no una misión lista: el disparo aún no crea proyectiles ni aplica daño, y faltan colisiones del jugador, botones de combate y HUD de munición/salud, modelos/animaciones de armas, enemigos, objetivos, arte de producción y exportación Android. Todavía no hay APK.
 
