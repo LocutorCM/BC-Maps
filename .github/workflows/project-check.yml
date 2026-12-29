@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate project manifests
+      - name: Validate project, Android orientation and mobile controls
         run: |
           python3 - <<'PY'
           import json
@@ -23,12 +23,31 @@ jobs:
 
           project = json.loads(Path("project.json").read_text())
           android = json.loads(Path("Platform/Android/android_project.json").read_text())
+          controls = json.loads(Path("Config/mobile_fps_controls.json").read_text())
           assert project["project_name"] == "BCFrontline"
           assert project["engine"] == "o3de"
           assert android["android_settings"]["package_name"] == "com.locutorcm.bcfrontline"
-          for required in ["CMakeLists.txt", "game.cfg", "docs/GAME_DESIGN.md", "Assets/README.md"]:
+          assert android["android_settings"]["orientation"] == "landscape"
+          assert controls["orientation"] == "landscape"
+          assert controls["platform"] == "android"
+          required_actions = {
+              "move", "look", "fire", "aim_down_sights", "reload", "jump",
+              "crouch", "prone", "sprint", "throw_equipment", "switch_weapon",
+              "interact", "pause"
+          }
+          configured_actions = {
+              control["action"] for control in controls["touch"].values()
+          }
+          assert required_actions <= configured_actions, (
+              f"Missing touch actions: {required_actions - configured_actions}"
+          )
+          for required in [
+              "CMakeLists.txt", "game.cfg", "docs/GAME_DESIGN.md",
+              "docs/ART_DIRECTION.md", "docs/TOUCH_CONTROLS.md",
+              "Assets/README.md"
+          ]:
               assert Path(required).is_file(), f"Missing {required}"
-          print("BC Frontline scaffold and JSON manifests are valid.")
+          print("Project manifests, landscape mode and FPS touch-layout specification are valid.")
           PY
       - name: Confirm obsolete Maps application is absent
         run: |
