@@ -1,0 +1,46 @@
+name: BC Frontline playable prototype
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'PlayablePrototype/**'
+      - '.github/workflows/playable-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Validate offline FPS prototype
+        run: |
+          test -s PlayablePrototype/index.html
+          test -s PlayablePrototype/manifest.webmanifest
+          test -s PlayablePrototype/sw.js
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('PlayablePrototype/index.html','utf8');
+          const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).join('\\n');
+          if (!script) throw new Error('Game JavaScript not found');
+          fs.writeFileSync('/tmp/bc-frontline.js', script);
+          JSON.parse(fs.readFileSync('PlayablePrototype/manifest.webmanifest','utf8'));
+          for (const token of ['OPERACIÓN COSTA','virtual','data-act','spawn()','requestAnimationFrame']) {
+            if (!html.includes(token)) throw new Error('Missing game feature marker: '+token);
+          }
+          NODE
+          node --check /tmp/bc-frontline.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: PlayablePrototype
+      - id: deployment
+        uses: actions/deploy-pages@v4
