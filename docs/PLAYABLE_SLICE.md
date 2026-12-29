@@ -9,14 +9,16 @@ Implemented in this first code slice:
 - Native O3DE VirtualGamepad/LyShine canvas is loaded when the player component activates. Its left virtual stick drives movement and its right virtual stick drives view direction. Direct two-finger movement/look input remains as a fallback.
 - Pitch clamping to prevent camera inversion.
 - Local rifle/sidearm selection, magazine counts, fire cadence and timed reload state.
+- Hitscan queries against the active O3DE PhysX scene. Hits apply damage through an entity-addressed damage bus to targets carrying BCFrontlineTargetComponent; target health and elimination are logged.
 - Input state for aim, crouch, prone and jump requests.
 
 ## Known limitations — do not mistake these for completed features
 
 - The component moves the attached entity directly; it is not yet a PhysX Character Controller. It does not yet provide gravity, collision response, stairs, slopes or a real jump arc.
-- Weapon firing currently updates local ammunition and cadence and writes a diagnostic log. It does **not** spawn a projectile, perform hit detection, damage targets or render a weapon model.
+- Weapon fire now performs a PhysX hitscan query and can damage entities carrying BCFrontlineTargetComponent. It does **not** spawn physical projectiles, display hit markers, animate recoil, or render a weapon model. There is no enemy AI or mission scripting yet.
 - Aim/crouch/prone/jump are captured as input state only; camera FOV, stance capsule and jump physics are not yet connected.
 - The imported native canvas currently contains the two virtual thumbsticks only. Fire/reload/aim/jump/stance/sprint/grenade/weapon-switch buttons, ammo/health/objective HUD, pause/settings UI and HUD layout editor are not yet implemented.
+- The imported VirtualGamepad canvas currently shows the two thumbsticks only; combat action buttons and the ammunition/health/objective HUD remain unfinished.
 - The starter editor prefab is not a packaged playable mission. A runtime player prefab, mission scene, enemy AI, production art, audio, save system and Android export still need engine-editor integration and device testing.
 
 ## Attach the component
