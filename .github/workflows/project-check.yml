@@ -60,6 +60,9 @@ jobs:
           assert "LoadCanvas" in component and "UnloadCanvas" in component
           assert "TransformBus::Events::SetWorldTM" in component
           assert "FireWeapon" in component and "BeginReload" in component
+          assert "QueryScene" in component and "DamageRequestBus::Event" in component
+          target_component = Path("Gem/BCFrontline/Code/Source/BCFrontlineTargetComponent.cpp").read_text()
+          assert "ApplyDamage" in target_component and "m_health" in target_component
           assert "BCFrontlinePlayerComponent" in header
           assert "Gem::LyShine.Clients" in gem_cmake
           assert "Gem::VirtualGamepad.Clients" in gem_cmake
@@ -77,7 +80,9 @@ jobs:
               "docs/TOUCH_CONTROLS.md", "docs/PLAYABLE_SLICE.md",
               "docs/ANDROID_BUILD.md", "Assets/README.md",
               "Levels/DefaultLevel/DefaultLevel.prefab",
-              "Gem/BCFrontline/Code/bcfrontline_files.cmake"
+              "Gem/BCFrontline/Code/bcfrontline_files.cmake",
+              "Gem/BCFrontline/Code/Include/BCFrontline/BCFrontlineDamageBus.h",
+              "Gem/BCFrontline/Code/Source/BCFrontlineTargetComponent.cpp"
           ]:
               assert Path(required).is_file(), f"Missing {required}"
 
