@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "game_id": "BCFrontline",
+  "platform": "android",
+  "orientation": "landscape",
+  "layout": "two_thumb_fps",
+  "touch": {
+    "move_stick": {
+      "anchor": "bottom_left",
+      "center": [
+        0.14,
+        0.78
+      ],
+      "radius": 0.11,
+      "action": "move"
+    },
+    "look_zone": {
+      "anchor": "right_half",
+      "bounds": [
+        0.48,
+        0.12,
+        0.98,
+        0.94
+      ],
+      "action": "look"
+    },
+    "fire": {
+      "anchor": "right",
+      "center": [
+        0.88,
+        0.68
+      ],
+      "radius": 0.065,
+      "action": "fire",
+      "mode": "hold"
+    },
+    "aim": {
+      "anchor": "right",
+      "center": [
+        0.74,
+        0.72
+      ],
+      "radius": 0.05,
+      "action": "aim_down_sights",
+      "mode": "hold"
+    },
+    "reload": {
+      "anchor": "right",
+      "center": [
+        0.77,
+        0.86
+      ],
+      "radius": 0.045,
+      "action": "reload"
+    },
+    "jump": {
+      "anchor": "right",
+      "center": [
+        0.92,
+        0.48
+      ],
+      "radius": 0.045,
+      "action": "jump"
+    },
+    "crouch": {
+      "anchor": "right",
+      "center": [
+        0.82,
+        0.48
+      ],
+      "radius": 0.045,
+      "action": "crouch"
+    },
+    "prone": {
+      "anchor": "right",
+      "center": [
+        0.72,
+        0.48
+      ],
+      "radius": 0.04,
+      "action": "prone"
+    },
+    "sprint": {
+      "anchor": "left",
+      "center": [
+        0.27,
+        0.68
+      ],
+      "radius": 0.045,
+      "action": "sprint"
+    },
+    "grenade": {
+      "anchor": "right",
+      "center": [
+        0.63,
+        0.58
+      ],
+      "radius": 0.04,
+      "action": "throw_equipment"
+    },
+    "weapon_swap": {
+      "anchor": "right",
+      "center": [
+        0.65,
+        0.86
+      ],
+      "radius": 0.045,
+      "action": "switch_weapon"
+    },
+    "interact": {
+      "anchor": "contextual",
+      "action": "interact"
+    },
+    "pause": {
+      "anchor": "top_right",
+      "center": [
+        0.96,
+        0.07
+      ],
+      "radius": 0.035,
+      "action": "pause"
+    }
+  },
+  "customization": {
+    "drag_buttons": true,
+    "resize_buttons": true,
+    "opacity": true,
+    "left_handed_preset": true,
+    "reset_to_default": true
+  },
+  "aiming": {
+    "ads_sensitivity": 0.65,
+    "look_sensitivity": 0.7,
+    "invert_vertical": false,
+    "gyroscope": "optional"
+  },
+  "notes": "Reference layout specification only. Runtime input bindings and HUD widgets are not implemented yet."
+}
