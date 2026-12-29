@@ -1,28 +1,46 @@
-# BC Frontline — migración a Unreal Engine 5
+# BC Frontline — migración a Unreal Engine 5 para macOS
 
-## Decisión
-La nueva línea de desarrollo del juego nativo se establece en Unreal Engine 5. La rama `ue5-migration` conserva intacta `main` mientras se prepara y valida la sustitución del proyecto O3DE.
+## Decisión de plataforma
+Esta rama queda dedicada a **macOS Intel**. Android, APK, controles táctiles y AndroidPermission quedan fuera del proyecto. La rama `main` permanece intacta como respaldo.
 
-## Base creada
-- Descriptor `BCFrontlineUE5.uproject` para Unreal Engine 5.8.
-- Módulo C++ de runtime y targets Game/Editor.
-- GameMode inicial.
-- Configuración Android ARM64, orientación horizontal y renderizado móvil de bajo coste como punto de partida.
-- Enhanced Input habilitado para preparar controles táctiles y gamepad.
+## Versión del motor
+Se fija Unreal Engine **5.2** porque Epic documentó compatibilidad mínima con macOS Monterey 12.5 y soporte de binarios Intel x86_64. El proyecto se debe abrir con UE 5.2; no actualizar a UE 5.8/5.9 para este objetivo sin revisar antes los requisitos de macOS.
 
-## Objetivo de plataforma
-- Android ARM64, pantalla horizontal.
-- Perfil inicial conservador para probar en el Motorola Moto G14.
-- Escalabilidad Low / Medium / High; no se activarán Nanite, Lumen ni el renderer de escritorio como requisitos del dispositivo objetivo.
-- Primera entrega: campaña individual, combate FPS y controles táctiles. El multijugador queda para una fase posterior.
+## Equipo de referencia
+iMac Retina 4K 21.5-inch Late 2015:
+- Intel Core i5 de cuatro núcleos.
+- Intel Iris Pro Graphics 6200.
+- 8 GB RAM.
+- macOS Monterey 12.7.x.
+
+Este equipo es el objetivo de compatibilidad inicial, no una plataforma para calidad gráfica máxima. El editor y el juego pueden sufrir presión de memoria; cerrar aplicaciones, usar mapas pequeños y probar primero un build empaquetado. El rendimiento debe medirse antes de fijar FPS/resolución definitivos.
+
+## Perfil gráfico de referencia: Very Low / Low
+- Desactivar Nanite, Lumen, ray tracing y Virtual Shadow Maps.
+- Iluminación estática/horneada cuando sea posible.
+- Pocos materiales y shaders por objeto; texturas compactas y mipmaps.
+- Sombras dinámicas limitadas y distancia de dibujado controlada.
+- Sin niebla volumétrica ni partículas costosas en el perfil mínimo.
+- Resolución interna escalable, comenzando alrededor de 1280x720; permitir bajar más si la GPU lo requiere.
+- LODs agresivos, instancing y geometría modular.
+- Audio y efectos optimizados; limitar enemigos simultáneos.
+
+## Perfil para Mac más potente
+Se podrán ofrecer perfiles Medium/High con texturas y sombras superiores, más efectos y mayor resolución. No se debe activar Nanite/Lumen como requisito global: la compatibilidad y el coste varían entre generaciones de GPU Mac.
+
+## Controles y juego
+- FPS en pantalla panorámica.
+- Teclado/ratón y mando.
+- Movimiento, cámara, disparo, apuntado, recarga, salto, agacharse, correr, cambiar de arma e interacción.
+- Campaña individual primero; multijugador después.
 
 ## Próximas integraciones
-1. Crear mapa de prueba y pawn FPS con cámara, colisión y movimiento.
-2. Implementar Enhanced Input y HUD táctil: movimiento, cámara, disparo, apuntado, recarga, salto, agacharse, correr y cambio de arma.
-3. Integrar armas con mallas, animaciones, retroceso, ADS, munición y audio.
-4. Crear enemigos, navegación, daño, objetivos y una misión completa.
-5. Importar el distrito costero y rehacer materiales/iluminación para el renderer móvil.
-6. Configurar SDK/NDK Android, compilar APK arm64, instalar y perfilar en el Moto G14.
+1. Abrir y compilar el esqueleto con Unreal Engine 5.2 en macOS.
+2. Crear mapa de prueba pequeño, pawn FPS, cámara, colisión y controles.
+3. Implementar armas, ADS, retroceso, recarga, munición y audio.
+4. Añadir enemigos, navegación, daño y una misión completa.
+5. Crear entorno costero con mallas modulares, PBR y LODs.
+6. Empaquetar un build macOS x86_64 y medirlo en el iMac de referencia.
 
-## Límites de esta etapa
-Esta rama es un esqueleto inicial de proyecto UE5, no un juego completo ni un APK. Todavía no se ha compilado con Unreal Build Tool ni probado en Android. La rama `main` y la implementación O3DE anterior se mantienen como respaldo hasta que la nueva base UE5 se valide.
+## Estado y límites
+La rama actual solo contiene la base del proyecto y configuración inicial. No es un juego jugable ni existe todavía un .app/.dmg. No se ha ejecutado Unreal Build Tool ni se ha probado en el iMac. La calidad final y los FPS dependerán de las pruebas reales.
