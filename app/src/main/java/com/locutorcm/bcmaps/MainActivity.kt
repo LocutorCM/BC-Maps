@@ -289,8 +289,8 @@ class MainActivity : Activity() {
 
     private fun refreshOfflineList() {
         offlineManager.listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
-            override fun onList(regions: Array<OfflineRegion>) {
-                if (regions.isNotEmpty()) offlineStatus.text = "${regions.size} zona(s) guardada(s) para uso sin conexión"
+            override fun onList(regions: Array<OfflineRegion>?) {
+                if (!regions.isNullOrEmpty()) offlineStatus.text = "${regions.size} zona(s) guardada(s) para uso sin conexión"
             }
             override fun onError(error: String) {
                 offlineStatus.text = "Mapa listo · no se pudo consultar el almacenamiento offline"
