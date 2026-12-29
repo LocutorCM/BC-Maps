@@ -23,7 +23,7 @@ Buscamos una presentación militar realista: materiales PBR, texturas detalladas
 - Entrada: O3DE Input System, controles táctiles y soporte opcional de gamepad.
 
 ## Estado real
-El repositorio contiene actualmente la base y documentación de diseño. Los controles, armas, personajes, escenarios realistas, campaña y APK descritos arriba son objetivos de producción, no funciones ya implementadas. Todavía no hay una versión jugable ni un APK.
+La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/DefaultLevel.prefab`) con suelo físico, cámara de editor e iluminación direccional, basado en el DefaultProject de O3DE. También están configurados el manifiesto Android horizontal y la especificación de controles táctiles. Esto todavía no es una misión jugable: faltan el controlador FPS, HUD táctil conectado al Input System, arma funcional, enemigos, objetivos, arte propio y exportación Android. Todavía no hay APK.
 
 ## Documentos
 - [Diseño general](docs/GAME_DESIGN.md)
