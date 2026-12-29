@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.8",
+  "EngineAssociation": "5.2",
   "Category": "Games",
-  "Description": "BC Frontline - mobile first-person shooter",
+  "Description": "BC Frontline - macOS Intel first-person shooter",
   "Modules": [
     {
       "Name": "BCFrontlineUE5",
@@ -11,7 +11,6 @@
     }
   ],
   "Plugins": [
-    { "Name": "EnhancedInput", "Enabled": true },
-    { "Name": "AndroidPermission", "Enabled": true }
+    { "Name": "EnhancedInput", "Enabled": true }
   ]
 }
