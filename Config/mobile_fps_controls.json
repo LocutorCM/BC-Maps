@@ -134,5 +134,5 @@
     "invert_vertical": false,
     "gyroscope": "optional"
   },
-  "notes": "Runtime BCFrontlinePlayerComponent supports two-thumb movement and look input. The positions below are the intended visible HUD layout; fire, aim, reload, jump, stance, sprint, grenade, weapon-switch, interact and pause widgets still need runtime UI wiring."
+  "notes": "Runtime O3DE LyShine/VirtualGamepad canvas currently provides the two virtual thumbsticks and BCFrontlinePlayerComponent reads their axes. The positions below describe the intended expanded HUD; combat buttons, ammo/health/objective HUD and settings widgets still require implementation."
 }
