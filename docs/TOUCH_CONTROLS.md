@@ -41,3 +41,8 @@ The game is designed for landscape orientation and two-thumb play. This document
 - Desktop: WASD, Shift para correr, mouse para mirar, clic izquierdo para disparar, clic derecho para apuntar, R para recargar, Q para cambiar arma, Space para solicitar salto, C para agacharse y Z para tumbarse.
 - Android: un dedo en la mitad izquierda controla movimiento y otro en la mitad derecha controla la mirada.
 - Las acciones de apuntar, saltar y posturas todavía no están conectadas a animaciones, física o un HUD visible. El componente no sustituye un controlador de personaje PhysX.
+
+
+## VirtualGamepad action-button binding
+
+When adding UI button elements to the LyShine canvas in the O3DE UI Editor, attach the O3DE VirtualGamepadButtonComponent and assign the matching input channel from Config/mobile_fps_controls.json. The player component already listens for those named channels (fire, aim, reload, jump, crouch, prone, sprint, switch, grenade, interact and pause). The current imported canvas still contains only the two sticks, so the button elements themselves must still be authored and visually positioned.
