@@ -1,30 +1,33 @@
-# BC Maps — realistic military FPS
+# BC Maps
 
-BC Maps is being developed as a playable first-person action game using **Open 3D Engine (O3DE) 26.10.0**.
+Aplicación Android de mapas para México, basada en Kotlin y MapLibre Native.
 
-## Target
-- Android APK as the primary deliverable.
-- Single-player campaign first, with project structure kept extensible for future online multiplayer.
-- Coastal urban environment, realistic PBR materials, cinematic lighting and atmospheric effects.
-- Touch controls designed for phones.
+## Estado inicial
+Este repositorio estaba vacío. Se incorpora una base Android compilable con mapa vectorial, ubicación del dispositivo (con permiso), búsqueda geográfica básica y controles visuales de capas.
 
-## Development milestones
-1. O3DE project foundation and engine registration.
-2. First playable coastal test level.
-3. First-person movement, camera, collision and mobile controls.
-4. Interactions, objectives, AI opponents and sound.
-5. Visual quality tiers, LODs, texture streaming and performance profiling.
-6. Android export, device testing and verified APK artifact.
+- Mapa base: OpenFreeMap / OpenStreetMap.
+- Punto inicial: Ensenada, Baja California.
+- SDK de mapas: MapLibre Native Android.
+- APK de depuración: generado automáticamente por GitHub Actions.
 
-## Build requirements
-O3DE Android export uses its Android project generation/export tooling and requires the Android SDK, NDK, Gradle, CMake, Ninja and Android asset processing. See the official [Android support guide](https://docs.o3de.org/docs/user-guide/platforms/android/) and [Android export guide](https://docs.o3de.org/docs/user-guide/packaging/project-export/project-export-android/).
+## Compilar
+Abre el proyecto en Android Studio o ejecuta:
 
-## Current status
-The repository now contains the initial O3DE project metadata and technical plan. This is **not yet a playable build**: the O3DE engine must be installed/registered, the canonical project folders and launcher generated, and a first level authored and tested before an APK can be produced.
+```bash
+./gradlew assembleDebug
+```
 
-## Repository layout
-- `project.json` — O3DE project manifest.
-- `CMakeLists.txt` — O3DE project CMake entry point.
-- `game.cfg` — runtime configuration.
-- `Assets/` — source game assets and level content.
-- `docs/TECHNICAL_PLAN.md` — implementation plan.
+El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Funciones aún no implementadas
+La navegación giro a giro, tráfico en vivo, Street View propio, descarga de regiones offline y modo 3D de edificios no se consideran terminados en esta primera base. Se añadirán con proveedores/datos y pruebas apropiadas; no se simularán como funciones reales.
+
+## Datos y atribución
+El estilo Liberty de OpenFreeMap utiliza datos de OpenStreetMap/OpenMapTiles. La atribución del mapa se muestra en pantalla. El servicio público está sujeto a sus términos y disponibilidad. Para producción a gran escala conviene alojar tiles propios o contratar un proveedor.
+
+- MapLibre Native: BSD 2-Clause.
+- OpenFreeMap: https://openfreemap.org/
+- OpenStreetMap: https://www.openstreetmap.org/copyright
+
+## Identificador
+`com.locutorcm.bcmaps`
