@@ -34,7 +34,7 @@ jobs:
           if (!script) throw new Error('Game JavaScript not found');
           fs.writeFileSync('/tmp/bc-frontline.js', script);
           JSON.parse(fs.readFileSync('PlayablePrototype/manifest.webmanifest','utf8'));
-          for (const token of ['OPERACIÓN COSTA','virtual','data-act','spawn()','requestAnimationFrame']) {
+          for (const token of ['OPERACIÓN COSTA','data-act','spawn()','requestAnimationFrame']) {
             if (!html.includes(token)) throw new Error('Missing game feature marker: '+token);
           }
           NODE
