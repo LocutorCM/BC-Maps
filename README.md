@@ -1,33 +1,34 @@
 # BC Frontline
 
-**BC Frontline** es el nombre de trabajo del videojuego desarrollado en Open 3D Engine (O3DE). Este repositorio ya no contiene la aplicación de mapas.
+**BC Frontline** es un shooter militar 3D en primera persona para Android, desarrollado con Open 3D Engine (O3DE). Este repositorio ya no contiene la aplicación de mapas.
 
-## Visión del juego
-- Shooter militar en primera persona.
-- Campaña individual como primera etapa.
-- Entorno costero urbano de Baja California, devastado y explorable.
-- Objetivo visual: materiales PBR, texturas de alta resolución, iluminación y sombras realistas, atmósfera volumétrica, animaciones y audio espacial.
-- Android es la plataforma objetivo inicial; el rendimiento se ajustará al hardware móvil.
-- Multijugador se considera una fase posterior, no una función implementada.
+## Dirección del juego
+- Cámara en primera persona y campaña individual como primera etapa.
+- Orientación obligatoria horizontal (landscape).
+- Controles táctiles configurables inspirados en los shooters móviles modernos: stick izquierdo para movimiento y zona derecha para cámara, con botones contextuales para apuntar, disparar, recargar, saltar, agacharse, tumbarse, correr, lanzar granadas y usar/interactuar.
+- Armas visibles en pantalla con modelos 3D, animaciones de inspección, apuntado por miras, disparo, retroceso, recarga y cambio de arma.
+- Personalización de armas, clases/equipamientos, accesorios, sensibilidad y giroscopio opcional.
+- HUD de combate, brújula, indicadores de objetivos, munición, salud, pausa y ajustes.
+- Escenarios costeros urbanos ficticios inspirados en Baja California.
 
-## Motor y estructura
-- Motor: Open 3D Engine (O3DE) 26.10.0.
+## Objetivo visual
+Buscamos una presentación militar realista: materiales PBR, texturas detalladas, mapas normales y de rugosidad, superficies con desgaste creíble, iluminación físicamente coherente, sombras, partículas, humo, polvo, impactos, animaciones y audio espacial. La calidad debe escalar según el dispositivo; no se usarán imágenes planas como sustituto de escenarios 3D.
+
+## Tecnología
+- Motor: Open 3D Engine (O3DE) 26.10.0 / Atom.
 - Proyecto O3DE: `BCFrontline`.
-- Manifiesto: `project.json`.
-- Configuración CMake: `CMakeLists.txt`.
-- Configuración Android: `Platform/Android/`.
-- Diseño y alcance: `docs/GAME_DESIGN.md`.
+- Android package: `com.locutorcm.bcfrontline`.
+- Orientación Android: `landscape`.
+- Física: PhysX.
+- Entrada: O3DE Input System, controles táctiles y soporte opcional de gamepad.
 
 ## Estado real
-Este commit establece una base limpia de proyecto O3DE y documentación de producción. Todavía no contiene una campaña jugable, personajes animados, armas funcionales, escenarios 3D terminados ni APK. El workflow de validación comprueba estructura y manifiestos; no compila el motor ni el juego.
+El repositorio contiene actualmente la base y documentación de diseño. Los controles, armas, personajes, escenarios realistas, campaña y APK descritos arriba son objetivos de producción, no funciones ya implementadas. Todavía no hay una versión jugable ni un APK.
 
-## Crear el proyecto con O3DE
-Instala/descarga O3DE 26.10.0 y registra el motor. O3DE crea proyectos a partir de su plantilla oficial `DefaultProject`; abre este proyecto desde Project Manager o usa la CLI de O3DE después de registrar el motor.
+## Documentos
+- [Diseño general](docs/GAME_DESIGN.md)
+- [Controles táctiles y HUD](docs/TOUCH_CONTROLS.md)
+- [Dirección de arte y texturas](docs/ART_DIRECTION.md)
 
-Documentación:
-- https://docs.o3de.org/docs/user-guide/build/templates/
-- https://docs.o3de.org/docs/user-guide/project-config/cli-reference/
-- https://docs.o3de.org/docs/user-guide/build/configure-and-build/
-
-## Plataforma Android
-La exportación Android de O3DE requiere configurar Android SDK, NDK y las herramientas de compilación compatibles. El primer objetivo de CI será validar el proyecto; el empaquetado APK se incorporará cuando el engine SDK y las dependencias Android estén disponibles en el runner.
+## O3DE y Android
+La creación y exportación del juego requiere el motor O3DE registrado, Asset Processor y el SDK/NDK de Android compatibles. El workflow de validación de este repositorio no compila el motor ni genera un APK.

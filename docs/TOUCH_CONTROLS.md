@@ -1,0 +1,36 @@
+# Touch controls — landscape FPS
+
+The game is designed for landscape orientation and two-thumb play. This document defines the target interaction layout; it does not claim the controls are implemented yet.
+
+## Default HUD layout
+
+- **Left thumb:** floating movement joystick in the lower-left quadrant. Forward/back and strafe movement; sprint can be triggered by pushing fully forward or by a separate sprint control.
+- **Right thumb:** camera/look drag zone occupying most of the right half.
+- **Fire:** large primary fire button on the right, reachable without covering the target.
+- **Aim:** ADS button near fire; hold-to-aim by default, with a toggle option.
+- **Reload:** separate button near the weapon controls.
+- **Movement actions:** jump, crouch and prone buttons grouped near the right edge.
+- **Utility:** grenade/equipment and interact/use buttons, shown contextually.
+- **Weapon selection:** weapon switch and optional quick weapon slots.
+- **System:** pause/settings button at the top edge; never overlap the central sight picture.
+
+## Customization
+- Drag to reposition HUD controls.
+- Resize and adjust opacity per button.
+- Separate look, hip-fire and ADS sensitivity.
+- Invert vertical look.
+- Optional gyroscope aiming with sensitivity and activation modes.
+- Left-handed layout preset.
+- Presets for button arrangement and a reset-to-default action.
+
+## Combat feedback
+- Ammo and magazine count, reload state, hit marker, damage direction, objective indicator and compass.
+- Clear pressed/disabled states, haptic feedback where supported, and audio cues that remain distinguishable in combat.
+- UI scaling and safe-area margins for different phone aspect ratios.
+
+## Input rules
+- Touch actions must not block camera movement outside their hit areas.
+- Multi-touch must allow moving, looking and firing simultaneously.
+- Buttons need generous hit targets and must be tested on real devices.
+- Pause and settings must release movement/fire input safely.
+- Landscape orientation must remain locked during gameplay and menus.

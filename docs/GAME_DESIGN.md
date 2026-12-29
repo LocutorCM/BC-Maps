@@ -1,41 +1,56 @@
 # BC Frontline — Game design brief
 
 ## High concept
-A grounded first-person military action game set in a fictionalized coastal city in Baja California. The player moves through damaged streets, industrial waterfronts and dense urban blocks during a single-player campaign.
+A realistic first-person military action game for Android, set in a fictional coastal city in Baja California. Its mobile presentation and touch ergonomics take inspiration from leading mobile FPS games, while all maps, characters, interface art, weapon designs and missions will be original.
+
+## Core experience
+- Landscape-only play.
+- First-person camera with the weapon and hands visible.
+- Responsive touch controls, adjustable HUD layout and sensitivity.
+- Tactical movement, aiming, firing, reloading, weapon switching and equipment.
+- A single-player campaign first. Multiplayer is a later possibility, not part of the first playable milestone.
 
 ## First playable milestone
-1. O3DE project opens in the Editor with a valid default level.
-2. Greybox coastal blockout with streets, alleys, buildings and navigable cover.
-3. First-person camera and mobile-friendly input layout.
-4. Character movement, collision and interaction.
-5. One training encounter with target AI and basic combat loop.
-6. Save/checkpoint and pause/settings flow.
-7. Android performance profile and device testing.
+1. Valid O3DE project and playable test level.
+2. Coastal urban greybox with streets, alleys, buildings, interiors and cover.
+3. First-person controller, touch HUD and landscape lock.
+4. One fully animated placeholder-to-final weapon pipeline: equip, idle, aim, fire, reload and inspect.
+5. Basic target AI, hit reactions and combat feedback.
+6. One short mission, checkpoint, pause menu and settings.
+7. Android profiling and testing on the target phone before expanding scope.
+
+## COD Mobile-inspired feature direction (original implementation)
+- HUD with left movement stick and right look area.
+- Separate aim-down-sights and hip-fire controls; configurable fire button behaviour.
+- Sprint, crouch, prone, jump, reload, weapon swap, grenade and interaction buttons.
+- Weapon inspect animation, recoil, muzzle flash, shell ejection, impact effects and reload animations.
+- Loadouts, weapon attachments, optics, reticles and cosmetic weapon customization.
+- Adjustable camera sensitivity, ADS sensitivity, button positions/sizes/opacities and optional gyroscope aiming.
+- Combat HUD with ammo, health, compass, objective markers, hit feedback and pause/settings.
+- Campaign mission objectives, checkpoints, AI opponents and difficulty settings.
+These are planned features, not implemented features. The game will use original UI, levels, assets and code rather than copying Call of Duty assets or branding.
 
 ## Visual target
-Use physically based materials, coherent texel density, high-quality normal/roughness maps, realistic scale, baked/real-time lighting appropriate to mobile budgets, contact shadows, fog and restrained post-processing. Use LODs, occlusion, instancing and texture streaming. Do not trade stable frame pacing for expensive effects on Android.
+Realistic PBR art direction: physically plausible albedo, normal, roughness and ambient-occlusion maps; high-detail weapon materials; believable concrete, asphalt, glass, metal, painted surfaces, sand and vegetation; decals for dirt, damage and wear; accurate scale; detailed silhouettes; high-quality animation; atmospheric lighting; particles, smoke and dust. Use a consistent texel density and avoid visibly blurry or stretched textures.
 
-## Gameplay systems (planned, not yet implemented)
-- First-person movement, sprint, crouch and jump.
-- Weapon handling, aiming, reload and hit feedback.
-- Health, damage, checkpoints and mission objectives.
-- Basic enemy perception, cover and combat behaviours.
-- HUD, pause menu, audio settings and graphics presets.
-- Touch controls and optional gamepad support.
+## Android quality strategy
+- Quality presets (Low / Medium / High) with scalable render resolution, texture quality, effects and shadow distance.
+- Texture compression and mipmaps; stream large environment textures where supported.
+- LODs, occlusion culling, instancing and compact collision meshes.
+- Baked lighting where it preserves visual quality; carefully budget dynamic lights and real-time shadows.
+- Profile GPU, CPU, RAM, thermal behaviour and frame pacing on the actual target device.
+- Do not promise desktop-level graphics on a phone; preserve the realistic art direction while scaling fidelity for stable play.
 
 ## World and campaign
-Initial environment: fictional coastal district inspired by Ensenada, with a waterfront, commercial streets, residential blocks and industrial facilities. Build one compact vertical slice before expanding the map. Missions and factions will be fictional.
+Initial environment: a fictional coastal district inspired by Ensenada, with waterfront, commercial streets, residential blocks and industrial facilities. Build one dense, polished vertical slice before expanding. All factions, characters and missions are fictional.
 
 ## Technical direction
 - Engine: O3DE 26.10.0 / Atom renderer.
-- Target: Android first; editor development on a supported desktop host.
-- Input: O3DE Input System, with touch and controller mappings.
+- Platform: Android first.
+- Input: O3DE Input System plus touch UI; optional gamepad.
 - Physics: PhysX.
-- Assets: O3DE Asset Processor; source files retained under Assets.
-- Multiplayer: explicitly out of scope for the first playable release.
-
-## Performance gates
-Profile on the actual target phone. Prioritize frame pacing, memory, thermal stability, shader compilation and load times. Use scalable quality presets, LODs, compressed textures and conservative real-time shadow settings.
+- Asset pipeline: O3DE Asset Processor, source assets retained under Assets.
+- Multiplayer: out of scope for the first playable release.
 
 ## Current status
-This is a design brief and clean project scaffold. There is no playable level, combat implementation, final 3D art or APK yet.
+This is a design brief and project scaffold. No playable level, touch HUD, functional weapons, finished realistic 3D assets, campaign or APK has been delivered yet.
