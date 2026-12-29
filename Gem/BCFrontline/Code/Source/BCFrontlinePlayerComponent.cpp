@@ -234,6 +234,7 @@ namespace BCFrontline
 
         const AZ::Quaternion orientation = yawRotation * AZ::Quaternion::CreateRotationX(m_pitch);
         world.SetRotation(orientation);
+        AZ::TransformBus::Event(GetEntityId(), &AZ::TransformBus::Events::SetWorldRotationQuaternion, orientation);
 
         // Prefer the PhysX character controller when one is attached to this entity.
         // It supplies collision-aware movement; the transform fallback keeps editor
@@ -248,7 +249,7 @@ namespace BCFrontline
             {
                 m_verticalVelocity = 0.0f;
             }
-            if (m_jumpRequested && AZStd::abs(observedVelocity.GetZ()) < 0.15f)
+            if (m_jumpRequested && (observedVelocity.GetZ() > -0.15f && observedVelocity.GetZ() < 0.15f))
             {
                 m_verticalVelocity = 6.2f;
             }
