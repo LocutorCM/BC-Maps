@@ -23,9 +23,11 @@ Buscamos una presentación militar realista: materiales PBR, texturas detalladas
 - Entrada: O3DE Input System, controles táctiles y soporte opcional de gamepad.
 
 ## Estado real
-La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/DefaultLevel.prefab`) con suelo físico, cámara de editor e iluminación direccional, basado en el DefaultProject de O3DE. También están configurados el manifiesto Android horizontal y la especificación de controles táctiles. Esto todavía no es una misión jugable: faltan el controlador FPS, HUD táctil conectado al Input System, arma funcional, enemigos, objetivos, arte propio y exportación Android. Todavía no hay APK.
+La base O3DE ya incluye un prefab inicial de entorno (`Levels/DefaultLevel/DefaultLevel.prefab`) con suelo físico, cámara de editor e iluminación direccional, basado en el DefaultProject de O3DE. También están configurados el manifiesto Android horizontal y la especificación de controles táctiles. Se añadió el gem local `Gem/BCFrontline` con `BCFrontlinePlayerComponent`: movimiento WASD, sprint, cámara con mouse y dos zonas táctiles para movimiento/mirada, además de estado local de cargador, cadencia y recarga para rifle y pistola. Es una base de control, no una misión lista: el disparo aún no crea proyectiles ni aplica daño, y faltan colisiones del jugador, HUD táctil visible, modelos/animaciones de armas, enemigos, objetivos, arte de producción y exportación Android. Todavía no hay APK.
 
 ## Documentos
+- [Primera base jugable y limitaciones](docs/PLAYABLE_SLICE.md)
+- [Preparación de Android y perfil de rendimiento](docs/ANDROID_BUILD.md)
 - [Diseño general](docs/GAME_DESIGN.md)
 - [Controles táctiles y HUD](docs/TOUCH_CONTROLS.md)
 - [Dirección de arte y texturas](docs/ART_DIRECTION.md)
