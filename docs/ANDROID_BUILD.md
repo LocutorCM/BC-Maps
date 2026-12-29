@@ -16,4 +16,4 @@ A real APK export requires a registered O3DE engine compatible with the project,
 
 ## Current status
 
-The gameplay gem source is present, but no Android APK is published. The component still requires integration into a runtime player prefab and validation against the exact O3DE 26.10 engine build before APK packaging.
+The gameplay gem source and a generated 3D FBX art pass are present, but no native Android APK is published. The Capacitor wrapper workflow was removed so a browser build cannot be mistaken for the native game. Before APK packaging, the FBX must be imported by O3DE Asset Processor, the runtime player/camera/weapon/enemy prefabs and level must be assembled and tested, and the project must compile against the exact O3DE 26.10 Android toolchain. The repository's current GitHub workflows validate source and generate art; they do not yet compile O3DE or export a native APK.
