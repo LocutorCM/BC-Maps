@@ -14,11 +14,11 @@ Implemented in this first code slice:
 
 ## Known limitations — do not mistake these for completed features
 
-- The component moves the attached entity directly; it is not yet a PhysX Character Controller. It does not yet provide gravity, collision response, stairs, slopes or a real jump arc.
+- Collision-aware movement, gravity, jump and crouch/prone resizing are used when the player entity has O3DE's PhysX CharacterControllerComponent. Without that component, the code falls back to direct transform movement, which has no collision response.
 - Weapon fire now performs a PhysX hitscan query and can damage entities carrying BCFrontlineTargetComponent. It does **not** spawn physical projectiles, display hit markers, animate recoil, or render a weapon model. There is no enemy AI or mission scripting yet.
 - Aim/crouch/prone/jump are captured as input state only; camera FOV, stance capsule and jump physics are not yet connected.
 - The imported native canvas currently contains the two virtual thumbsticks only. Fire/reload/aim/jump/stance/sprint/grenade/weapon-switch buttons, ammo/health/objective HUD, pause/settings UI and HUD layout editor are not yet implemented.
-- The imported VirtualGamepad canvas currently shows the two thumbsticks only; combat action buttons and the ammunition/health/objective HUD remain unfinished.
+- The imported VirtualGamepad canvas currently shows the two thumbsticks only; combat action buttons and the ammunition/health/objective HUD remain unfinished. The player and enemy components require manual attachment to runtime entities in the O3DE editor; the current starter prefab does not contain a configured mission.
 - The starter editor prefab is not a packaged playable mission. A runtime player prefab, mission scene, enemy AI, production art, audio, save system and Android export still need engine-editor integration and device testing.
 
 ## Attach the component
@@ -26,8 +26,10 @@ Implemented in this first code slice:
 1. Register/enable the `BCFrontline` gem in Project Manager or with the O3DE CLI.
 2. Create a runtime entity with Transform and Camera components.
 3. Add `BCFrontlinePlayerComponent` from the Gameplay category.
-4. Set its transform to approximately (0, 0, 1.7) and configure a camera FOV near 70 degrees.
-5. Ensure the Asset Processor has processed `Assets/UI/BCFrontline/BCFrontline_Controls.uicanvas`; the component loads this canvas automatically when activated.
+4. Add O3DE's PhysX CharacterControllerComponent and a capsule collider to the player entity; set the camera height/FOV and player transform for a standing eye height near 1.7 m.
+5. Add BCFrontlineTargetComponent to the player so enemy hits can reduce its health.
+6. Ensure the Asset Processor has processed `Assets/UI/BCFrontline/BCFrontline_Controls.uicanvas`; the component loads this canvas automatically when activated.
+7. Create an enemy entity with Transform, a collider, BCFrontlineTargetComponent and BCFrontlineEnemyComponent. Set the enemy component's Player entity field to the player's entity ID.
 5. Ensure the project has the Camera, Atom and AzFramework runtime dependencies enabled.
 
 This source is a gameplay foundation, not a promise that the current repository already builds an APK.
