@@ -134,5 +134,5 @@
     "invert_vertical": false,
     "gyroscope": "optional"
   },
-  "notes": "Reference layout specification only. Runtime input bindings and HUD widgets are not implemented yet."
+  "notes": "Runtime BCFrontlinePlayerComponent supports two-thumb movement and look input. The positions below are the intended visible HUD layout; fire, aim, reload, jump, stance, sprint, grenade, weapon-switch, interact and pause widgets still need runtime UI wiring."
 }
