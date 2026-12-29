@@ -156,7 +156,7 @@ uv_all()
 # Export environment and weapon in one FBX; object names preserve semantic grouping.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.fbx(filepath=str(OUT/"BCFrontline_CoastalDistrict.fbx"),
-    use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+    apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
     path_mode="COPY", embed_textures=True, add_leaf_bones=False, bake_anim=False,
     object_types={"MESH"}, axis_forward="-Z", axis_up="Y")
 print("Exported native O3DE FBX asset:", OUT/"BCFrontline_CoastalDistrict.fbx")
