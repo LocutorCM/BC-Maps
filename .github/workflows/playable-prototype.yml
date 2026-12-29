@@ -5,25 +5,16 @@ on:
     paths:
       - 'PlayablePrototype/**'
       - '.github/workflows/playable-prototype.yml'
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
-  validate-and-deploy:
+  validate-and-package:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Validate offline FPS prototype
         run: |
           test -s PlayablePrototype/index.html
@@ -41,8 +32,10 @@ jobs:
           }
           NODE
           node --check /tmp/bc-frontline.js
-      - uses: actions/upload-pages-artifact@v3
+      - name: Package playable browser build
+        uses: actions/upload-artifact@v4
         with:
-          path: PlayablePrototype
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: bc-frontline-browser-demo
+          path: PlayablePrototype/
+          if-no-files-found: error
+          retention-days: 30
