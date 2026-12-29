@@ -1,0 +1,17 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "Games",
+  "Description": "BC Frontline - mobile first-person shooter",
+  "Modules": [
+    {
+      "Name": "BCFrontlineUE5",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    { "Name": "EnhancedInput", "Enabled": true },
+    { "Name": "AndroidPermission", "Enabled": true }
+  ]
+}
