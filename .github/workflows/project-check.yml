@@ -73,6 +73,11 @@ jobs:
           assert "VirtualGamepadThumbStickComponent" in canvas
           assert "virtual_gamepad_thumbstick_l" in canvas
           assert "virtual_gamepad_thumbstick_r" in canvas
+          for control in controls["touch"].values():
+              channel = control.get("input_channel")
+              if channel:
+                  assert channel in component, f"Missing runtime input binding: {channel}"
+
 
           cmake = Path("CMakeLists.txt").read_text()
           assert "project(BCFrontline" in cmake
