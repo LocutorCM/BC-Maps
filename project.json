@@ -27,5 +27,8 @@
     "PrimitiveAssets",
     "WhiteBox",
     "BCFrontline"
+  ],
+  "external_subdirectories": [
+    "Gem"
   ]
 }
