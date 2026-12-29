@@ -5,6 +5,7 @@
 #include <AzCore/Memory/SystemAllocator.h>
 #include <AzCore/Module/Module.h>
 #include <BCFrontline/BCFrontlinePlayerComponent.h>
+#include <BCFrontline/BCFrontlineTargetComponent.h>
 
 namespace BCFrontline
 {
@@ -17,7 +18,8 @@ namespace BCFrontline
         BCFrontlineModule()
         {
             m_descriptors.insert(m_descriptors.end(), {
-                BCFrontlinePlayerComponent::CreateDescriptor()
+                BCFrontlinePlayerComponent::CreateDescriptor(),
+                BCFrontlineTargetComponent::CreateDescriptor()
             });
         }
     };
