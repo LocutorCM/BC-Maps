@@ -1,0 +1,10 @@
+{
+  "name": "BC Frontline",
+  "short_name": "BC Frontline",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07111b",
+  "theme_color": "#08111b",
+  "icons": []
+}
