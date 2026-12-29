@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private val startPoint = LatLng(31.8667, -116.5964)
     private val lightStyle = "https://tiles.openfreemap.org/styles/liberty"
     private val darkStyle = "https://tiles.openfreemap.org/styles/dark"
+    private var currentStyle = lightStyle
     private val blue = Color.rgb(22, 135, 255)
     private val turquoise = Color.rgb(0, 194, 168)
     private val purple = Color.rgb(124, 77, 255)
@@ -126,6 +127,8 @@ class MainActivity : Activity() {
         addMapControl(rightControls, "−") { map?.animateCamera(CameraUpdateFactory.zoomOut()) }
         addMapControl(rightControls, "◎") { locateMe() }
         addMapControl(rightControls, "3D") { map?.animateCamera(CameraUpdateFactory.tiltTo(45.0)) }
+        addMapControl(rightControls, "☀") { currentStyle = lightStyle; map?.setStyle(currentStyle) }
+        addMapControl(rightControls, "☾") { currentStyle = darkStyle; map?.setStyle(currentStyle) }
         root.addView(rightControls, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply {
             setMargins(0, dp(80), dp(12), dp(30))
         })
@@ -232,7 +235,7 @@ class MainActivity : Activity() {
             center.latitude + 0.07, center.longitude + 0.07,
             center.latitude - 0.07, center.longitude - 0.07
         )
-        val definition = OfflineTilePyramidRegionDefinition(lightStyle, bounds, 10.0, 15.0, resources.displayMetrics.density)
+        val definition = OfflineTilePyramidRegionDefinition(currentStyle, bounds, 10.0, 15.0, resources.displayMetrics.density)
         saveOfflineButton.isEnabled = false
         saveOfflineButton.alpha = 0.6f
         offlineStatus.text = "Preparando descarga de la zona..."
