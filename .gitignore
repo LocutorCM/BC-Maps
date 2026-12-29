@@ -1,0 +1,14 @@
+# O3DE generated files
+/build/
+/Cache/
+/user/
+/AssetProcessorTemp/
+/Registry/AssetProcessorPlatformConfig.setreg
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
+.DS_Store
+.idea/
+.vscode/
