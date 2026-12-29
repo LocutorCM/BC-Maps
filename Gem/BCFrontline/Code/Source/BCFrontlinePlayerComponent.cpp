@@ -293,6 +293,24 @@ namespace BCFrontline
         const bool ended = channel.GetState() == InputChannel::State::Ended;
         const float value = channel.GetValue();
 
+        // Named VirtualGamepad button channels are ready to be assigned by UI
+        // VirtualGamepadButtonComponent elements in the O3DE canvas.
+        if (id == InputChannelId("virtual_gamepad_button_fire")) m_fireHeld = !ended;
+        else if (id == InputChannelId("virtual_gamepad_button_aim")) m_aiming = !ended;
+        else if (id == InputChannelId("virtual_gamepad_button_reload") && began) m_reloadRequested = true;
+        else if (id == InputChannelId("virtual_gamepad_button_jump") && began) m_jumpRequested = true;
+        else if (id == InputChannelId("virtual_gamepad_button_crouch")) m_crouched = !ended;
+        else if (id == InputChannelId("virtual_gamepad_button_prone")) m_prone = !ended;
+        else if (id == InputChannelId("virtual_gamepad_button_sprint")) m_sprinting = !ended;
+        else if (id == InputChannelId("virtual_gamepad_button_switch") && began) m_switchRequested = true;
+        else if (id == InputChannelId("virtual_gamepad_button_grenade") && began)
+            AZ_Printf("BCFrontline", "Grenade input received; throwable actor is not implemented yet.\\n");
+        else if (id == InputChannelId("virtual_gamepad_button_interact") && began)
+            AZ_Printf("BCFrontline", "Interact input received.\\n");
+        else if (id == InputChannelId("virtual_gamepad_button_pause") && began)
+            AZ_Printf("BCFrontline", "Pause input received; pause menu is not implemented yet.\\n");
+
+
         // The O3DE VirtualGamepad canvas publishes named axes from its two thumbsticks.
         if (id == InputChannelId("virtual_gamepad_thumbstick_l_x"))
         {
