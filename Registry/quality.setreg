@@ -1,0 +1,15 @@
+{
+  "Amazon": {
+    "AzCore": {
+      "Settings": {
+        "Registry": {
+          "Platform": {
+            "Android": {
+              "r_displayDevice": "Vulkan"
+            }
+          }
+        }
+      }
+    }
+  }
+}

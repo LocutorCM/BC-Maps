@@ -1,0 +1,12 @@
+# O3DE generated files
+/build/
+/Cache/
+/user/
+/Registry/*.setreg.user
+/AssetProcessorTemp/
+/AssetProcessorTemp*/
+*.log
+*.dmp
+*.cache
+.DS_Store
+Thumbs.db

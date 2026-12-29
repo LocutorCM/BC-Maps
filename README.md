@@ -1,30 +1,33 @@
-# BC Maps
+# BC Frontline
 
-**BC Maps** es una aplicación Android nativa de mapas para México. Usa Kotlin y MapLibre Native, con un diseño oscuro translúcido en azul (#1687FF), turquesa (#00C2A8) y morado (#7C4DFF).
+**BC Frontline** es el nombre de trabajo del videojuego desarrollado en Open 3D Engine (O3DE). Este repositorio ya no contiene la aplicación de mapas.
 
-## Funciones integradas
-- Mapa vectorial interactivo basado en OpenFreeMap / OpenStreetMap.
-- Punto inicial en Ensenada, Baja California.
-- Zoom, inclinación 3D de cámara y cambio entre estilos claro y oscuro.
-- Búsqueda geográfica de lugares y direcciones mediante el servicio de geocodificación disponible en Android.
-- Accesos rápidos a categorías (restaurantes, cafés, gasolineras, hoteles, farmacias y playas).
-- Centrado en la última ubicación GPS disponible con permisos del usuario.
-- Descarga de una zona del mapa para usarla sin conexión, con progreso y almacenamiento local de MapLibre.
-- Botón de navegación que entrega el destino a Google Maps si está instalado, con alternativa web.
+## Visión del juego
+- Shooter militar en primera persona.
+- Campaña individual como primera etapa.
+- Entorno costero urbano de Baja California, devastado y explorable.
+- Objetivo visual: materiales PBR, texturas de alta resolución, iluminación y sombras realistas, atmósfera volumétrica, animaciones y audio espacial.
+- Android es la plataforma objetivo inicial; el rendimiento se ajustará al hardware móvil.
+- Multijugador se considera una fase posterior, no una función implementada.
 
-## Mapas sin conexión
-El botón **GUARDAR ZONA** descarga una zona local alrededor del centro actual del mapa (área limitada y zoom 10–15). Las zonas guardadas permanecen en la base de datos offline de MapLibre y se muestran desde el almacenamiento local cuando no hay conexión.
+## Motor y estructura
+- Motor: Open 3D Engine (O3DE) 26.10.0.
+- Proyecto O3DE: `BCFrontline`.
+- Manifiesto: `project.json`.
+- Configuración CMake: `CMakeLists.txt`.
+- Configuración Android: `Platform/Android/`.
+- Diseño y alcance: `docs/GAME_DESIGN.md`.
 
-No se descarga todo México de una sola vez: hacerlo sería una descarga masiva, muy grande y dependiente de los límites/licencia del proveedor. La cobertura de todo México se construye guardando zonas/ciudades de forma individual. La búsqueda y el cálculo externo de rutas siguen requiriendo conexión; el mapa ya descargado sí puede mostrarse sin internet.
+## Estado real
+Este commit establece una base limpia de proyecto O3DE y documentación de producción. Todavía no contiene una campaña jugable, personajes animados, armas funcionales, escenarios 3D terminados ni APK. El workflow de validación comprueba estructura y manifiestos; no compila el motor ni el juego.
 
-## Datos y atribución
-El mapa usa el estilo Liberty de OpenFreeMap y datos de OpenStreetMap/OpenMapTiles. Se muestra atribución dentro de la aplicación. Los servicios públicos pueden tener límites de uso y no ofrecen SLA; para producción a gran escala se debe revisar sus términos o contratar/alojar infraestructura de mapas.
+## Crear el proyecto con O3DE
+Instala/descarga O3DE 26.10.0 y registra el motor. O3DE crea proyectos a partir de su plantilla oficial `DefaultProject`; abre este proyecto desde Project Manager o usa la CLI de O3DE después de registrar el motor.
 
-- MapLibre Native Android: https://github.com/maplibre/maplibre-native
-- OpenFreeMap: https://openfreemap.org/
-- OpenStreetMap copyright: https://www.openstreetmap.org/copyright
+Documentación:
+- https://docs.o3de.org/docs/user-guide/build/templates/
+- https://docs.o3de.org/docs/user-guide/project-config/cli-reference/
+- https://docs.o3de.org/docs/user-guide/build/configure-and-build/
 
-## Compilar
-GitHub Actions compila el APK de depuración con JDK 17 y Gradle 8.9. El archivo se publica como artefacto **BC-Maps-debug**. También se puede compilar desde Android Studio con Gradle 8.9 mediante la tarea assembleDebug.
-
-Paquete Android: com.locutorcm.bcmaps.
+## Plataforma Android
+La exportación Android de O3DE requiere configurar Android SDK, NDK y las herramientas de compilación compatibles. El primer objetivo de CI será validar el proyecto; el empaquetado APK se incorporará cuando el engine SDK y las dependencias Android estén disponibles en el runner.

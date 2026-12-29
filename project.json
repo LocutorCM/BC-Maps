@@ -1,0 +1,22 @@
+{
+  "project_name": "BCFrontline",
+  "version": "0.1.0",
+  "project_id": "{d4d6fcb1-9b32-4f6f-ae3c-3d2e1a4f7c90}",
+  "origin": "https://github.com/LocutorCM/BC-Maps",
+  "license": "Proprietary",
+  "display_name": "BC Frontline",
+  "summary": "Realistic first-person military campaign set in a coastal urban environment.",
+  "canonical_tags": ["Project", "Game"],
+  "user_tags": ["FPS", "Military", "Android", "SinglePlayer"],
+  "icon_path": "preview.png",
+  "engine": "o3de",
+  "gem_names": [
+    "Atom",
+    "AudioSystem",
+    "CameraFramework",
+    "PhysX5",
+    "StartingPointInput",
+    "PrimitiveAssets",
+    "WhiteBox"
+  ]
+}

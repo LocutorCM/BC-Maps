@@ -1,0 +1,37 @@
+name: BC Frontline project validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate project manifests
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          project = json.loads(Path("project.json").read_text())
+          android = json.loads(Path("Platform/Android/android_project.json").read_text())
+          assert project["project_name"] == "BCFrontline"
+          assert project["engine"] == "o3de"
+          assert android["android_settings"]["package_name"] == "com.locutorcm.bcfrontline"
+          for required in ["CMakeLists.txt", "game.cfg", "docs/GAME_DESIGN.md", "Assets/README.md"]:
+              assert Path(required).is_file(), f"Missing {required}"
+          print("BC Frontline scaffold and JSON manifests are valid.")
+          PY
+      - name: Confirm obsolete Maps application is absent
+        run: |
+          test ! -e app
+          test ! -e settings.gradle
+          test ! -e app/src/main/AndroidManifest.xml
