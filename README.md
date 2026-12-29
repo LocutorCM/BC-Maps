@@ -1,32 +1,30 @@
-# BC Maps — videojuego FPS militar 3D
+# BC Maps — realistic military FPS
 
-Este repositorio se reutiliza para desarrollar un videojuego de acción en primera persona con ambientación militar y una presentación visual realista.
+BC Maps is being developed as a playable first-person action game using **Open 3D Engine (O3DE) 26.10.0**.
 
-## Objetivo
+## Target
+- Android APK as the primary deliverable.
+- Single-player campaign first, with project structure kept extensible for future online multiplayer.
+- Coastal urban environment, realistic PBR materials, cinematic lighting and atmospheric effects.
+- Touch controls designed for phones.
 
-Crear un juego realmente jugable, no solo una escena de demostración: movimiento en primera persona, cámara, interacción, combate, enemigos, objetivos, audio, interfaz y progresión.
+## Development milestones
+1. O3DE project foundation and engine registration.
+2. First playable coastal test level.
+3. First-person movement, camera, collision and mobile controls.
+4. Interactions, objectives, AI opponents and sound.
+5. Visual quality tiers, LODs, texture streaming and performance profiling.
+6. Android export, device testing and verified APK artifact.
 
-## Dirección visual
+## Build requirements
+O3DE Android export uses its Android project generation/export tooling and requires the Android SDK, NDK, Gradle, CMake, Ninja and Android asset processing. See the official [Android support guide](https://docs.o3de.org/docs/user-guide/platforms/android/) and [Android export guide](https://docs.o3de.org/docs/user-guide/packaging/project-export/project-export-android/).
 
-- Entornos de ciudad costera con arquitectura y materiales PBR.
-- Iluminación dinámica, sombras, niebla y efectos atmosféricos.
-- Personajes y animaciones con proporciones y equipo creíbles.
-- Texturas de alta calidad con niveles de detalle y escalado para dispositivos móviles.
-- Diseño de sonido ambiental y espacial.
+## Current status
+The repository now contains the initial O3DE project metadata and technical plan. This is **not yet a playable build**: the O3DE engine must be installed/registered, the canonical project folders and launcher generated, and a first level authored and tested before an APK can be produced.
 
-## Plan de desarrollo
-
-1. Validar el motor gráfico y la ruta de compilación Android antes de producir contenido.
-2. Crear una escena vertical de prueba con terreno, edificios, iluminación y un personaje jugable.
-3. Implementar controles táctiles, movimiento, cámara y colisiones.
-4. Añadir armas ficticias, objetivos, IA enemiga y audio.
-5. Optimizar memoria, rendimiento térmico y batería en dispositivos Android.
-6. Configurar compilación reproducible y entrega de APK mediante GitHub Actions.
-
-## Criterios técnicos
-
-No se considerará terminada una función solo por aparecer en pantalla: deberá estar conectada a su lógica y probarse en el dispositivo. No se anunciará un APK como disponible hasta que la compilación termine correctamente y el artefacto esté verificado.
-
-## Estado
-
-Inicio de proyecto. Aún no hay motor integrado, escena jugable ni APK.
+## Repository layout
+- `project.json` — O3DE project manifest.
+- `CMakeLists.txt` — O3DE project CMake entry point.
+- `game.cfg` — runtime configuration.
+- `Assets/` — source game assets and level content.
+- `docs/TECHNICAL_PLAN.md` — implementation plan.
